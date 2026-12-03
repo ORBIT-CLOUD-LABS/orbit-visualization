@@ -1,0 +1,15 @@
+# 이미지 빌드에 쓰지 않는 파일. 로컬 의존성·빌드 결과·환경변수 파일이 이미지에 들어가지 않게 한다
+.git
+.github
+.githooks
+.claude
+.agentsmd
+node_modules
+dist
+coverage
+*.tsbuildinfo
+.env
+.env.*
+!.env.example
+*.log
+docs

@@ -1,0 +1,8 @@
+{
+  "steps": [
+    {
+      "name": "typescript",
+      "run": "pnpm verify"
+    }
+  ]
+}
