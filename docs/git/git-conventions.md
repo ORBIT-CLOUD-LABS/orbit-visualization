@@ -129,6 +129,7 @@ git merge develop
 
 - `check-pr` 작업은 레포 ruleset(`protect-default`)의 required status check라서, 실패하면 머지할 수 없다.
   워크플로의 작업 이름을 바꾸면 ruleset의 check 이름도 같이 바꾼다.
+- 릴리스 PR(`develop` → `main`)은 이슈 브랜치가 아니라 `check-pr`를 건너뛴다. 건너뛴 작업은 required status check를 통과한 것으로 본다. 릴리스 흐름은 [deploy.md](../deploy.md).
 - 로컬에서는 `BRANCH=<브랜치> TITLE="<PR 제목>" .githooks/check-pr`로 돌린다. 실패하면 종료 코드 1, 값이 없으면 2.
 - 제목은 PR 작성자가 쓴 값이다. 워크플로 스크립트에 직접 끼워 넣지 말고 환경변수로 넘긴다.
 
