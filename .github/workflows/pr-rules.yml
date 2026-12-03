@@ -18,6 +18,8 @@ concurrency:
 
 jobs:
   check-pr:
+    # 릴리스 PR(develop → main)은 이슈 브랜치가 아니라 검사하지 않는다 (docs/deploy.md)
+    if: ${{ !(github.head_ref == 'develop' && github.base_ref == 'main') }}
     runs-on: ubuntu-latest
 
     steps:
