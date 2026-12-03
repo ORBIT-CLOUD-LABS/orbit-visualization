@@ -31,7 +31,6 @@ vault kv get -mount=secret -field=ADMIN_TOKEN orbit/k3s/orbit-server
 4. orbit-gitops Manifest Checks가 통과하면 그 저장소의 Deploy PR merge 워크플로가 봇으로 머지한다.
 5. Argo CD가 OTA Main·Sub에 같은 digest로 배포한다.
 
-- `main` 브랜치는 첫 릴리스 때 `develop`에서 만든다. 만드는 push도 `main` push라 첫 릴리스(`1.0.0`)가 돈다.
 - 버전 라벨을 쓰지 않는다. `main` 머지마다 patch가 하나씩 오른다. orbit-gitops 검사가 `sha-` 태그를 받지 않아 버전 태그를 붙인다.
 - 릴리스는 한 번에 하나씩 돈다. 더 높은 버전의 배포 PR이 이미 열려 있으면 새 PR을 열지 않고, 새 PR을 열면 더 낮은 버전의 배포 PR은 닫는다.
 - orbit-gitops에 이 이미지 항목이 없으면(첫 배포 전) 이미지와 태그만 만들고 경고를 남긴다. 첫 배포는 그 버전과 digest를 사람이 orbit-gitops에 넣는다.
