@@ -17,13 +17,11 @@ import { VehicleStatCards } from './VehicleStatCards';
 
 /** 02 대시보드. 차량 상태를 실시간으로 보여 준다 */
 export function DashboardPage() {
-  const { query, connection } = useDashboardVehicles();
+  const { query, connection, lastUpdatedAt } = useDashboardVehicles();
   const cdnEdgesQuery = useCdnEdges();
   // 새로고침하면 접힌 상태로 돌아가도록 화면 상태로만 둔다
   const [isMapExpanded, setIsMapExpanded] = useState(false);
   const vehicles = query.data?.vehicles;
-  // SSE 변경분도 setQueryData 로 들어오므로 dataUpdatedAt 이 마지막 갱신 시각이다
-  const lastUpdatedAt = query.dataUpdatedAt === 0 ? null : query.dataUpdatedAt;
   const counts = useMemo(
     () => (vehicles === undefined ? null : countVehicleResults(vehicles)),
     [vehicles],

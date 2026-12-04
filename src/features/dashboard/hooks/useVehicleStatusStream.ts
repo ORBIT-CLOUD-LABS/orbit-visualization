@@ -11,6 +11,8 @@ export type VehicleStatusStream = {
   status: SseConnectionStatus;
   /** 첫 연결 시도가 끝났는지(연결됐거나 실패했는지). 다시 연결하는 중에도 true 로 남는다 */
   hasOpened: boolean;
+  /** 서버의 keep-alive 를 마지막으로 받은 시각(ms). 아직 받지 못했으면 null */
+  lastKeepAliveAt: number | null;
   /** 끊긴(disconnected) 뒤 사용자가 다시 연결할 때 부른다 */
   reconnect: () => void;
 };
@@ -24,6 +26,7 @@ export function useVehicleStatusStream(
 ): VehicleStatusStream {
   const [status, setStatus] = useState<SseConnectionStatus>('connecting');
   const [hasOpened, setHasOpened] = useState(false);
+  const [lastKeepAliveAt, setLastKeepAliveAt] = useState<number | null>(null);
   const connectionRef = useRef<SseConnection | null>(null);
 
   useEffect(() => {
@@ -35,6 +38,9 @@ export function useVehicleStatusStream(
           return;
         }
         onChanges(vehicleStatusChangesSchema.parse(JSON.parse(message.data)));
+      },
+      onKeepAlive: () => {
+        setLastKeepAliveAt(Date.now());
       },
       onStatusChange: (next) => {
         setStatus(next);
@@ -54,5 +60,5 @@ export function useVehicleStatusStream(
     connectionRef.current?.reconnect();
   }, []);
 
-  return { status, hasOpened, reconnect };
+  return { status, hasOpened, lastKeepAliveAt, reconnect };
 }

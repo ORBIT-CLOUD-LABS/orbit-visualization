@@ -12,6 +12,8 @@ export type FakeSseClient = {
   lastOptions: () => SseConnectOptions | null;
   /** 서버가 이벤트를 보낸 것처럼 onMessage 를 부른다. data 는 JSON 으로 바꿔 넘긴다 */
   emit: (event: string, data: unknown) => void;
+  /** 서버가 keep-alive 주석을 보낸 것처럼 onKeepAlive 를 부른다 */
+  keepAlive: () => void;
   /** 연결 상태가 바뀐 것처럼 onStatusChange 를 부른다 */
   setStatus: (status: SseConnectionStatus) => void;
   reconnect: Mock<() => void>;
@@ -46,6 +48,12 @@ export function fakeSseClient(): FakeSseClient {
       const { onMessage } = requireOptions();
       act(() => {
         onMessage({ event, id: '', data: JSON.stringify(data) });
+      });
+    },
+    keepAlive: () => {
+      const { onKeepAlive } = requireOptions();
+      act(() => {
+        onKeepAlive?.();
       });
     },
     setStatus: (status) => {

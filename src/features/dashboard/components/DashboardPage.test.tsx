@@ -117,6 +117,24 @@ describe('DashboardPage', () => {
     expect(sse.reconnect).toHaveBeenCalledOnce();
   });
 
+  it('keep-alive 를 받으면 마지막 갱신 시각을 바꾸고 끊김 경고에도 같은 시각을 보여 준다', async () => {
+    renderPage();
+    sse.setStatus('connected');
+    await screen.findByRole('link', { name: 'VH-0001' });
+
+    // 스냅샷을 받은 시각보다 늦어야 해서 먼 미래로 둔다
+    vi.spyOn(Date, 'now').mockReturnValue(new Date(2099, 0, 1, 10, 0, 46).getTime());
+    sse.keepAlive();
+
+    expect(screen.getByText('10:00:46')).toBeInTheDocument();
+
+    sse.setStatus('disconnected');
+
+    expect(
+      screen.getByText('실시간 연결이 끊겨 화면이 갱신되지 않습니다. 마지막 갱신 10:00:46'),
+    ).toBeInTheDocument();
+  });
+
   it('스냅샷을 받기 전에는 로딩 상태를 보여 준다', () => {
     renderPage();
 

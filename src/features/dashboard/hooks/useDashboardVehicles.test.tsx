@@ -277,6 +277,59 @@ describe('useDashboardVehicles', () => {
     expect(result.current.query.data?.vehicles).toHaveLength(1);
   });
 
+  describe('마지막 갱신 시각', () => {
+    const KEEP_ALIVE_INTERVAL_MS = 15_000;
+
+    async function renderWithSnapshot() {
+      const rendered = renderDashboardVehicles();
+      sse.setStatus('connected');
+      await waitFor(() => {
+        expect(rendered.result.current.query.data).toBeDefined();
+      });
+      const snapshotAt = rendered.result.current.lastUpdatedAt;
+      if (snapshotAt === null) {
+        throw new Error('스냅샷을 받았는데 마지막 갱신 시각이 없습니다');
+      }
+      return { ...rendered, snapshotAt };
+    }
+
+    it('차량 변경이 없어도 keep-alive 를 받을 때마다 받은 시각으로 바뀐다', async () => {
+      const { result, snapshotAt } = await renderWithSnapshot();
+      const now = vi.spyOn(Date, 'now');
+
+      now.mockReturnValue(snapshotAt + KEEP_ALIVE_INTERVAL_MS);
+      sse.keepAlive();
+      expect(result.current.lastUpdatedAt).toBe(snapshotAt + KEEP_ALIVE_INTERVAL_MS);
+
+      now.mockReturnValue(snapshotAt + KEEP_ALIVE_INTERVAL_MS * 2);
+      sse.keepAlive();
+      expect(result.current.lastUpdatedAt).toBe(snapshotAt + KEEP_ALIVE_INTERVAL_MS * 2);
+    });
+
+    it('keep-alive 뒤에 변경분을 받으면 변경분을 받은 시각으로 바뀐다', async () => {
+      const { result, snapshotAt } = await renderWithSnapshot();
+      const now = vi.spyOn(Date, 'now');
+      now.mockReturnValue(snapshotAt + KEEP_ALIVE_INTERVAL_MS);
+      sse.keepAlive();
+
+      now.mockReturnValue(snapshotAt + KEEP_ALIVE_INTERVAL_MS + 1000);
+      sse.emit('vehicles', [vehicleStatusFixture({ updatedAt: LATER, lastResult: 'FAILED' })]);
+
+      // 캐시 변경은 다음 틱에 훅 결과로 온다
+      await waitFor(() => {
+        expect(result.current.lastUpdatedAt).toBe(snapshotAt + KEEP_ALIVE_INTERVAL_MS + 1000);
+      });
+    });
+
+    it('스냅샷을 받기 전에는 keep-alive 를 받아도 없다', () => {
+      const { result } = renderDashboardVehicles();
+
+      sse.keepAlive();
+
+      expect(result.current.lastUpdatedAt).toBeNull();
+    });
+  });
+
   it('연결 상태를 알려 주고 reconnect 로 다시 연결한다', () => {
     const { result } = renderDashboardVehicles();
 
