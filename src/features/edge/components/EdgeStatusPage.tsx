@@ -77,11 +77,14 @@ export function EdgeStatusPage() {
             }}
             className="xl:flex-1"
           />
-          <EdgeHealthChangeCard
-            tracker={healthTracker}
-            isPending={query.isPending}
-            className="xl:w-80 xl:shrink-0"
-          />
+          {/* 기록은 이 화면이 들고 있어 카드를 숨겼다 다시 보여도 남는다 */}
+          {!isMapExpanded && (
+            <EdgeHealthChangeCard
+              tracker={healthTracker}
+              isPending={query.isPending}
+              className="xl:w-80 xl:shrink-0"
+            />
+          )}
         </div>
         <EdgeCardList
           edges={edges}
