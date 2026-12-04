@@ -56,9 +56,11 @@ export function DashboardPage() {
               setIsMapExpanded((isExpanded) => !isExpanded);
             }}
           />
-          <div className="xl:w-75 xl:shrink-0">
-            <CdnEdgeStatusCard state={edgeState} />
-          </div>
+          {!isMapExpanded && (
+            <div className="xl:w-75 xl:shrink-0">
+              <CdnEdgeStatusCard state={edgeState} />
+            </div>
+          )}
         </div>
         <VehicleListCard state={vehicleState} />
       </div>
