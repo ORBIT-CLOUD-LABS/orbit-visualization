@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 
 import { errorCodeOf } from '@/shared/api/errorCodeOf';
 import { useCdnEdges } from '@/shared/cdnEdge/useCdnEdges';
@@ -23,6 +23,8 @@ const KEEP_IN_FLIGHT = { cancelRefetch: false } as const;
 /** 04 CDN Edge 현황. 30초마다 다시 조회하고, 새로고침 버튼으로 바로 다시 불러온다 */
 export function EdgeStatusPage() {
   const query = useCdnEdges();
+  // 새로고침하면 접힌 상태로 돌아가도록 화면 상태로만 둔다
+  const [isMapExpanded, setIsMapExpanded] = useState(false);
   const edges = query.data;
   const summary = useMemo(() => (edges === undefined ? null : summarizeEdges(edges)), [edges]);
   const healthTracker = useEdgeHealthChanges(edges, query.dataUpdatedAt);
@@ -67,7 +69,14 @@ export function EdgeStatusPage() {
         )}
         <EdgeStatCards summary={summary} />
         <div className="flex flex-col gap-6 xl:flex-row">
-          <EdgeMapCard edgeState={edgeState} className="xl:flex-1" />
+          <EdgeMapCard
+            edgeState={edgeState}
+            isExpanded={isMapExpanded}
+            onToggleExpanded={() => {
+              setIsMapExpanded((isExpanded) => !isExpanded);
+            }}
+            className="xl:flex-1"
+          />
           <EdgeHealthChangeCard
             tracker={healthTracker}
             isPending={query.isPending}
