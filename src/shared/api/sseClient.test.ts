@@ -270,6 +270,54 @@ describe('sseClient', () => {
     });
   });
 
+  it('keep-alive 주석을 받을 때마다 onKeepAlive 로 알리고 onMessage 로는 넘기지 않는다', async () => {
+    server.use(
+      http.get(STREAM_URL, () =>
+        sseResponse([': keep-alive\n\n', 'event: vehicles\ndata: []\n\n'], { keepOpen: true }),
+      ),
+    );
+    const onKeepAlive = vi.fn<() => void>();
+    const messages: SseMessage[] = [];
+
+    connection = sseClient.connect({
+      path: '/test/stream',
+      onMessage: (message) => messages.push(message),
+      onKeepAlive,
+    });
+
+    await vi.waitFor(() => {
+      expect(messages).toEqual([{ event: 'vehicles', id: '', data: '[]' }]);
+    });
+    // sseResponse 가 맨 앞에 보내는 것까지 두 번이다
+    expect(onKeepAlive).toHaveBeenCalledTimes(2);
+  });
+
+  it('받는 쪽이 keep-alive 처리 중 오류를 내도 연결을 유지한다', async () => {
+    const reportedErrors: unknown[] = [];
+    const handleError = (event: ErrorEvent) => {
+      event.preventDefault();
+      reportedErrors.push(event.error);
+    };
+    window.addEventListener('error', handleError);
+    server.use(http.get(STREAM_URL, () => sseResponse([], { keepOpen: true })));
+    const statuses: SseConnectionStatus[] = [];
+
+    connection = sseClient.connect({
+      path: '/test/stream',
+      onMessage: () => undefined,
+      onKeepAlive: () => {
+        throw new Error('처리 실패');
+      },
+      onStatusChange: (status) => statuses.push(status),
+    });
+
+    await vi.waitFor(() => {
+      expect(reportedErrors).toHaveLength(1);
+    });
+    window.removeEventListener('error', handleError);
+    expect(statuses).toEqual(['connecting', 'connected']);
+  });
+
   it('받는 쪽이 이벤트 처리 중 오류를 내도 연결을 유지한다', async () => {
     const reportedErrors: unknown[] = [];
     const handleError = (event: ErrorEvent) => {

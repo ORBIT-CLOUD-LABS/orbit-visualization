@@ -20,6 +20,8 @@ export type SseConnectOptions = {
   /** API 기준 주소 뒤에 붙는 경로 (예: `/dashboard/vehicles/stream`) */
   path: string;
   onMessage: (message: SseMessage) => void;
+  /** 서버가 keep-alive 주석을 보낼 때마다 부른다. data 가 없는 메시지를 keep-alive 로 본다 */
+  onKeepAlive?: () => void;
   onStatusChange?: (status: SseConnectionStatus) => void;
   /** 첫 재연결 대기 시간. 다음 재연결부터 두 배씩 늘린다 */
   retryDelayMs?: number;
@@ -128,12 +130,13 @@ function connect(options: SseConnectOptions): SseConnection {
         if (message.id !== '') {
           lastEventId = message.id;
         }
-        // keep-alive 주석 뒤 빈 줄도 빈 메시지로 온다. EventSource 처럼 data 가 없으면 넘기지 않는다
-        if (message.data === '') {
-          return;
-        }
-        // 받는 쪽의 파싱 오류가 연결 오류로 번져 재연결되지 않도록 여기서 끊고 전역 오류로 알린다
+        // 받는 쪽의 오류가 연결 오류로 번져 재연결되지 않도록 여기서 끊고 전역 오류로 알린다
         try {
+          // keep-alive 주석 뒤 빈 줄도 빈 메시지로 온다. EventSource 처럼 data 가 없으면 onMessage 로 넘기지 않는다
+          if (message.data === '') {
+            options.onKeepAlive?.();
+            return;
+          }
           options.onMessage({ event: message.event, id: message.id, data: message.data });
         } catch (error) {
           reportError(error);
