@@ -186,6 +186,46 @@ describe('DashboardPage', () => {
     expect(await within(card).findByText('edge-seoul')).toBeInTheDocument();
   });
 
+  it('지도를 펼치면 Edge 카드를 숨기고 접으면 다시 보여 준다', async () => {
+    const user = userEvent.setup();
+    renderPage();
+
+    expect(screen.getByRole('region', { name: 'CDN Edge 상태' })).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: '크게 보기' }));
+
+    expect(screen.queryByRole('region', { name: 'CDN Edge 상태' })).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: '작게 보기' }));
+
+    expect(screen.getByRole('region', { name: 'CDN Edge 상태' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: '크게 보기' })).toBeInTheDocument();
+  });
+
+  it('지도를 펼치고 접어도 차량 목록 필터를 유지한다', async () => {
+    const user = userEvent.setup();
+    server.use(
+      http.get(DASHBOARD_VEHICLES_URL, () =>
+        vehicleSnapshotResponse([
+          vehicleStatusFixture({ vehicleId: 'VH-0001' }),
+          vehicleStatusFixture({ vehicleId: 'VH-0002' }),
+        ]),
+      ),
+    );
+    renderPage();
+    sse.setStatus('connected');
+    await screen.findByRole('link', { name: 'VH-0001' });
+    const search = screen.getByRole('searchbox', { name: 'vehicleId 검색' });
+    await user.type(search, '0002');
+
+    await user.click(screen.getByRole('button', { name: '크게 보기' }));
+    await user.click(screen.getByRole('button', { name: '작게 보기' }));
+
+    expect(search).toHaveValue('0002');
+    expect(screen.queryByRole('link', { name: 'VH-0001' })).not.toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'VH-0002' })).toBeInTheDocument();
+  });
+
   it('체크인한 차량이 없으면 빈 상태를 보여 준다', async () => {
     server.use(http.get(DASHBOARD_VEHICLES_URL, () => vehicleSnapshotResponse([])));
     renderPage();

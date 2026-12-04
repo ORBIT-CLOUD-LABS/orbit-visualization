@@ -137,6 +137,28 @@ describe('EdgeStatusPage', () => {
     expect(within(changes).queryByText('edge-seoul 장애 확인 중')).not.toBeInTheDocument();
   });
 
+  it('지도를 펼치면 상태 변화 카드를 숨기고, 접으면 그동안의 기록과 함께 다시 보여 준다', async () => {
+    let healthy = true;
+    server.use(
+      http.get(CDN_EDGES_URL, () => cdnEdgesResponse([cdnEdgeStatusFixture({ healthy })])),
+    );
+    const user = userEvent.setup();
+    renderPage();
+    const seoul = await screen.findByRole('region', { name: '서울' });
+
+    await user.click(screen.getByRole('button', { name: '크게 보기' }));
+
+    expect(screen.queryByRole('region', { name: '상태 변화 (화면 감지)' })).not.toBeInTheDocument();
+
+    healthy = false;
+    await user.click(screen.getByRole('button', { name: '새로고침' }));
+    expect(await within(seoul).findByText('장애')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: '작게 보기' }));
+
+    const changes = screen.getByRole('region', { name: '상태 변화 (화면 감지)' });
+    expect(within(changes).getByText('edge-seoul 장애 확인 중')).toBeInTheDocument();
+  });
+
   it('새로고침이 실패하면 받은 정보를 그대로 두고 실패를 알린다', async () => {
     let isServerUp = true;
     server.use(

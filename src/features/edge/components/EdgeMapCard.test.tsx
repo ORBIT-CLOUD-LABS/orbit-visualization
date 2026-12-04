@@ -20,8 +20,10 @@ const BUSAN = cdnEdgeStatusFixture({
   assignedVehicles: 22,
 });
 
+const COLLAPSED = { isExpanded: false, onToggleExpanded: () => {} };
+
 function card(edges: readonly CdnEdgeStatus[]) {
-  return <EdgeMapCard edgeState={{ status: 'success', data: edges }} />;
+  return <EdgeMapCard {...COLLAPSED} edgeState={{ status: 'success', data: edges }} />;
 }
 
 describe('EdgeMapCard', () => {
@@ -94,7 +96,7 @@ describe('EdgeMapCard', () => {
   });
 
   it('불러오는 중이면 로딩 상태를 보여 준다', () => {
-    render(<EdgeMapCard edgeState={{ status: 'pending' }} />);
+    render(<EdgeMapCard {...COLLAPSED} edgeState={{ status: 'pending' }} />);
 
     expect(screen.getByText('Edge 위치를 불러오는 중입니다')).toBeInTheDocument();
   });
@@ -103,7 +105,10 @@ describe('EdgeMapCard', () => {
     const onRetry = vi.fn();
     const user = userEvent.setup();
     render(
-      <EdgeMapCard edgeState={{ status: 'error', errorCode: 'INTERNAL_SERVER_ERROR', onRetry }} />,
+      <EdgeMapCard
+        {...COLLAPSED}
+        edgeState={{ status: 'error', errorCode: 'INTERNAL_SERVER_ERROR', onRetry }}
+      />,
     );
 
     const alert = screen.getByRole('alert');
@@ -112,5 +117,22 @@ describe('EdgeMapCard', () => {
     await user.click(within(alert).getByRole('button', { name: '다시 시도' }));
 
     expect(onRetry).toHaveBeenCalledOnce();
+  });
+
+  it('크게 보기 버튼을 누르면 알리고, 펼친 상태에서는 작게 보기로 바뀐다', async () => {
+    const onToggleExpanded = vi.fn();
+    const user = userEvent.setup();
+    const edgeState = { status: 'success', data: [SEOUL] } as const;
+    const { rerender } = render(
+      <EdgeMapCard edgeState={edgeState} isExpanded={false} onToggleExpanded={onToggleExpanded} />,
+    );
+
+    await user.click(screen.getByRole('button', { name: '크게 보기' }));
+
+    expect(onToggleExpanded).toHaveBeenCalledOnce();
+
+    rerender(<EdgeMapCard edgeState={edgeState} isExpanded onToggleExpanded={onToggleExpanded} />);
+
+    expect(screen.getByRole('button', { name: '작게 보기' })).toBeInTheDocument();
   });
 });

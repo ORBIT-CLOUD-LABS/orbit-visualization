@@ -24,16 +24,25 @@ type CardProps = {
   vehicleState: QueryState<readonly VehicleStatus[]>;
   edges?: readonly CdnEdgeStatus[];
   edgeState?: QueryState<readonly CdnEdgeStatus[]>;
+  isExpanded?: boolean;
+  onToggleExpanded?: () => void;
 };
 
 function card({
   vehicleState,
   edges = [SEOUL_EDGE],
   edgeState = { status: 'success', data: edges },
+  isExpanded = false,
+  onToggleExpanded = vi.fn(),
 }: CardProps) {
   return (
     <MemoryRouter>
-      <VehicleMapCard vehicleState={vehicleState} edgeState={edgeState} />
+      <VehicleMapCard
+        vehicleState={vehicleState}
+        edgeState={edgeState}
+        isExpanded={isExpanded}
+        onToggleExpanded={onToggleExpanded}
+      />
     </MemoryRouter>
   );
 }
@@ -202,5 +211,30 @@ describe('VehicleMapCard', () => {
     await user.click(screen.getByRole('button', { name: '다시 시도' }));
 
     expect(onRetry).toHaveBeenCalledOnce();
+  });
+
+  it('접힌 상태에서는 크게 보기 버튼이 지도 영역을 가리키고 누르면 알린다', async () => {
+    const user = userEvent.setup();
+    const onToggleExpanded = vi.fn();
+    render(card({ vehicleState: { status: 'success', data: [] }, onToggleExpanded }));
+
+    const button = screen.getByRole('button', { name: '크게 보기' });
+    expect(button).toHaveAttribute('aria-expanded', 'false');
+    const mapArea = document.getElementById(button.getAttribute('aria-controls') ?? '');
+    expect(mapArea).toContainElement(screen.getByRole('list', { name: '지도 범례' }));
+
+    await user.click(button);
+
+    expect(onToggleExpanded).toHaveBeenCalledOnce();
+  });
+
+  it('펼친 상태에서는 작게 보기 버튼을 보여 준다', () => {
+    render(card({ vehicleState: { status: 'success', data: [] }, isExpanded: true }));
+
+    expect(screen.getByRole('button', { name: '작게 보기' })).toHaveAttribute(
+      'aria-expanded',
+      'true',
+    );
+    expect(screen.queryByRole('button', { name: '크게 보기' })).not.toBeInTheDocument();
   });
 });

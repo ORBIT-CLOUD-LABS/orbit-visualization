@@ -2,8 +2,8 @@ import { useMemo, useState } from 'react';
 
 import type { CdnEdgeStatus } from '@/shared/cdnEdge/cdnEdgeSchema';
 import type { QueryState } from '@/shared/lib/toQueryState';
+import { ExpandableMapCard } from '@/shared/map/ExpandableMapCard';
 import { MapSkeleton } from '@/shared/map/MapSkeleton';
-import { Card } from '@/shared/ui/Card';
 import { LoadErrorAlert } from '@/shared/ui/LoadErrorAlert';
 
 import type { VehicleStatus } from '../api/vehicleStatusSchema';
@@ -22,10 +22,17 @@ type VehicleMapCardProps = {
   vehicleState: QueryState<readonly VehicleStatus[]>;
   /** Edge 상태. 받지 못했으면 차량만 그린다 */
   edgeState: QueryState<readonly CdnEdgeStatus[]>;
+  isExpanded: boolean;
+  onToggleExpanded: () => void;
 };
 
 /** 차량 위치와 배정 Edge 지도 카드 */
-export function VehicleMapCard({ vehicleState, edgeState }: VehicleMapCardProps) {
+export function VehicleMapCard({
+  vehicleState,
+  edgeState,
+  isExpanded,
+  onToggleExpanded,
+}: VehicleMapCardProps) {
   const [markerCache] = useState<VehicleMarkerCache>(() => new WeakMap());
   const vehicles = vehicleState.status === 'success' ? vehicleState.data : undefined;
   const markers = useMemo(
@@ -58,16 +65,19 @@ export function VehicleMapCard({ vehicleState, edgeState }: VehicleMapCardProps)
   }
 
   return (
-    <Card
+    <ExpandableMapCard
       title="차량 위치 · 배정 Edge"
       description={
         unlocatedCount > 0
           ? `위치 정보가 없는 차량 ${unlocatedCount}대는 지도에 표시되지 않습니다`
           : undefined
       }
-      className="min-w-0 flex-1 gap-3"
+      isExpanded={isExpanded}
+      onToggleExpanded={onToggleExpanded}
+      hasError={vehicleState.status === 'error'}
+      className="flex-1"
     >
       {renderBody()}
-    </Card>
+    </ExpandableMapCard>
   );
 }
