@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 
 import { useCdnEdges } from '@/shared/cdnEdge/useCdnEdges';
 import { toQueryState, type QueryState } from '@/shared/lib/toQueryState';
@@ -19,6 +19,8 @@ import { VehicleStatCards } from './VehicleStatCards';
 export function DashboardPage() {
   const { query, connection } = useDashboardVehicles();
   const cdnEdgesQuery = useCdnEdges();
+  // 새로고침하면 접힌 상태로 돌아가도록 화면 상태로만 둔다
+  const [isMapExpanded, setIsMapExpanded] = useState(false);
   const vehicles = query.data?.vehicles;
   // SSE 변경분도 setQueryData 로 들어오므로 dataUpdatedAt 이 마지막 갱신 시각이다
   const lastUpdatedAt = query.dataUpdatedAt === 0 ? null : query.dataUpdatedAt;
@@ -46,7 +48,14 @@ export function DashboardPage() {
         )}
         <VehicleStatCards counts={counts} />
         <div className="flex flex-col gap-6 xl:flex-row">
-          <VehicleMapCard vehicleState={vehicleState} edgeState={edgeState} />
+          <VehicleMapCard
+            vehicleState={vehicleState}
+            edgeState={edgeState}
+            isExpanded={isMapExpanded}
+            onToggleExpanded={() => {
+              setIsMapExpanded((isExpanded) => !isExpanded);
+            }}
+          />
           <div className="xl:w-75 xl:shrink-0">
             <CdnEdgeStatusCard state={edgeState} />
           </div>
