@@ -14,6 +14,12 @@ describe('registerErrorMessage', () => {
     expect(registerErrorMessage(new ApiError(status, code, '서버 원문')).title).toBe(title);
   });
 
+  it('입력값 오류는 카나리 정책도 확인하라고 안내한다', () => {
+    expect(registerErrorMessage(new ApiError(400, 'INVALID_INPUT', '')).description).toContain(
+      '카나리 정책',
+    );
+  });
+
   it('모르는 code 는 일반 안내를 쓴다', () => {
     expect(registerErrorMessage(new ApiError(500, 'INTERNAL_SERVER_ERROR', '')).title).toBe(
       '캠페인을 등록하지 못했습니다',
