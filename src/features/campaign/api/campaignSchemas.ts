@@ -72,9 +72,60 @@ export const artifactOptionListSchema = z.object({
   artifacts: z.array(artifactOptionSchema),
 });
 
+export const ROLLOUT_SELECTIONS = ['RATIO', 'REGION_PRIORITY', 'FACTORY_PRIORITY'] as const;
+export const ROLLOUT_PROMOTIONS = ['MANUAL', 'AUTO'] as const;
+
+const rolloutPromotionSchema = z.enum(ROLLOUT_PROMOTIONS);
+
+// 서버가 선택지를 늘려도 화면이 깨지지 않도록, 이 화면이 아는 값만 남기고 나머지는 버린다
+function knownValuesSchema<Value extends string>(values: readonly [Value, ...Value[]]) {
+  const valueSchema = z.enum(values);
+  return z.array(z.string()).transform((list) =>
+    list.flatMap((value) => {
+      const parsed = valueSchema.safeParse(value);
+      return parsed.success ? [parsed.data] : [];
+    }),
+  );
+}
+
+const intSchema = z.number().int();
+
+// 서버 RolloutOptionsResponse.NumberOption. max·defaultValue 는 없을 수 있다
+const numberOptionSchema = z.object({
+  min: intSchema,
+  max: intSchema.nullable(),
+  defaultValue: intSchema.nullable(),
+});
+
+// 서버 RolloutOptionsResponse. 카나리 정책 선택지·값 범위·기본값
+export const rolloutOptionsSchema = z.object({
+  selections: knownValuesSchema(ROLLOUT_SELECTIONS),
+  promotions: knownValuesSchema(ROLLOUT_PROMOTIONS),
+  stageCount: numberOptionSchema,
+  /** 단계 누적 비율(%) 범위. 엄격 증가, 마지막 100 */
+  stagePercent: numberOptionSchema,
+  defaultStages: z.array(z.object({ stageCount: intSchema, stages: z.array(intSchema) })),
+  // 모르는 기본값이면 서버 기본과 같은 수동 승격으로 둔다
+  defaultPromotion: rolloutPromotionSchema.catch('MANUAL'),
+  autoPromotion: z.object({
+    minSuccessRate: numberOptionSchema,
+    minReportCount: numberOptionSchema,
+    minWaitMinutes: numberOptionSchema,
+  }),
+  /** 자동 중단은 기본으로 쓰지 않는다. 기본값은 켰을 때 채울 값 */
+  autoHalt: z.object({
+    maxFailureRate: numberOptionSchema,
+    minReportCount: numberOptionSchema,
+  }),
+});
+
 export type CampaignStatus = z.output<typeof campaignStatusSchema>;
 export type CampaignSummary = z.output<typeof campaignSummarySchema>;
 export type CampaignDetail = z.output<typeof campaignDetailSchema>;
 export type CampaignStats = z.output<typeof campaignStatsSchema>;
 export type CampaignRegistration = z.output<typeof campaignRegistrationSchema>;
 export type ArtifactOption = z.output<typeof artifactOptionSchema>;
+export type RolloutSelection = (typeof ROLLOUT_SELECTIONS)[number];
+export type RolloutPromotion = z.output<typeof rolloutPromotionSchema>;
+export type NumberOption = z.output<typeof numberOptionSchema>;
+export type RolloutOptions = z.output<typeof rolloutOptionsSchema>;

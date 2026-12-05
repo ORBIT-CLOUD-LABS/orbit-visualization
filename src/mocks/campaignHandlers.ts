@@ -60,12 +60,39 @@ export const campaignStatsFixture = {
   inProgress: 15,
 };
 
+// 서버 RolloutOptionsResponse.current() 와 같은 값
+export const rolloutOptionsFixture = {
+  selections: ['RATIO', 'REGION_PRIORITY', 'FACTORY_PRIORITY'],
+  promotions: ['MANUAL', 'AUTO'],
+  stageCount: { min: 3, max: 5, defaultValue: 3 },
+  stagePercent: { min: 1, max: 100, defaultValue: null },
+  defaultStages: [
+    { stageCount: 3, stages: [1, 10, 100] },
+    { stageCount: 4, stages: [1, 10, 50, 100] },
+    { stageCount: 5, stages: [1, 5, 20, 50, 100] },
+  ],
+  defaultPromotion: 'MANUAL',
+  autoPromotion: {
+    minSuccessRate: { min: 1, max: 100, defaultValue: 95 },
+    minReportCount: { min: 1, max: null, defaultValue: 10 },
+    minWaitMinutes: { min: 0, max: null, defaultValue: 60 },
+  },
+  autoHalt: {
+    maxFailureRate: { min: 0, max: 99, defaultValue: 5 },
+    minReportCount: { min: 1, max: null, defaultValue: 10 },
+  },
+};
+
 function notFound() {
   return HttpResponse.json(failure('CAMPAIGN_NOT_FOUND'), { status: 404 });
 }
 
 export const campaignHandlers: RequestHandler[] = [
   http.get(CAMPAIGNS_PATH, () => HttpResponse.json(success({ campaigns: campaignFixtures }))),
+  // /:campaignId 보다 먼저 둔다. 뒤에 두면 rollout-options 를 캠페인 ID 로 읽는다
+  http.get(`${CAMPAIGNS_PATH}/rollout-options`, () =>
+    HttpResponse.json(success(rolloutOptionsFixture)),
+  ),
   http.get(`${CAMPAIGNS_PATH}/:campaignId`, ({ params }) =>
     params.campaignId === String(campaignDetailFixture.campaignId)
       ? HttpResponse.json(success(campaignDetailFixture))
