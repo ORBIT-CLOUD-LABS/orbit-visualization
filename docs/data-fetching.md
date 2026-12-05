@@ -55,6 +55,7 @@ export const campaignKeys = {
 - 401 이면 httpClient 와 같이 토큰을 지우고 01 로 보낸다.
 - `sseClient` 는 이벤트 종류와 data 형식을 모른다. 받는 쪽이 `event` 로 거르고 `data` 를 `JSON.parse` 한 뒤 zod 로 검증한다.
   `onMessage` 에서 던진 오류는 연결을 끊지 않고 `reportError` 로 전역에 알린다.
+- 스트림에서 무엇이든 받으면 `onReceive` 로 알린다. `onMessage` 로 넘기지 않는 keep-alive 주석도 센다. 이벤트가 없는 동안에도 연결이 살아 있음을 화면에 보일 때 쓴다.
 - 이벤트를 받으면 따로 상태를 만들지 않고 `queryClient.setQueryData` 로 Query 캐시를 고친다.
 - 구독은 기능의 `hooks/` 에 훅으로 두고, 언마운트될 때 연결을 반드시 닫는다.
 

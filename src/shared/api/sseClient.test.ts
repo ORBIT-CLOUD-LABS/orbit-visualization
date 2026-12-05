@@ -270,6 +270,28 @@ describe('sseClient', () => {
     });
   });
 
+  it('keep-alive 주석이든 이벤트든 받을 때마다 onReceive 로 알리고 keep-alive 는 onMessage 로 넘기지 않는다', async () => {
+    server.use(
+      http.get(STREAM_URL, () =>
+        sseResponse([': keep-alive\n\n', 'event: vehicles\ndata: []\n\n'], { keepOpen: true }),
+      ),
+    );
+    const onReceive = vi.fn<() => void>();
+    const messages: SseMessage[] = [];
+
+    connection = sseClient.connect({
+      path: '/test/stream',
+      onMessage: (message) => messages.push(message),
+      onReceive,
+    });
+
+    await vi.waitFor(() => {
+      expect(messages).toEqual([{ event: 'vehicles', id: '', data: '[]' }]);
+    });
+    // sseResponse 가 맨 앞에 보내는 주석, 넘긴 주석, 이벤트까지 세 번이다
+    expect(onReceive).toHaveBeenCalledTimes(3);
+  });
+
   it('받는 쪽이 이벤트 처리 중 오류를 내도 연결을 유지한다', async () => {
     const reportedErrors: unknown[] = [];
     const handleError = (event: ErrorEvent) => {

@@ -40,7 +40,13 @@ export function DashboardPage() {
     <>
       <Topbar
         title="대시보드"
-        right={<LiveConnectionStatus status={connection.status} lastUpdatedAt={lastUpdatedAt} />}
+        right={
+          <LiveConnectionStatus
+            status={connection.status}
+            lastUpdatedAt={lastUpdatedAt}
+            lastReceivedAt={connection.lastReceivedAt}
+          />
+        }
       />
       <div className="flex flex-col gap-6 p-8">
         {connection.status === 'disconnected' && (
