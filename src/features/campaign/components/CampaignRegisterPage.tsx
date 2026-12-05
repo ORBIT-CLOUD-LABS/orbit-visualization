@@ -7,6 +7,7 @@ import { Topbar } from '@/shared/ui/Topbar';
 
 import { useArtifactOptions } from '../hooks/useArtifactOptions';
 import { useRegisterCampaign } from '../hooks/useRegisterCampaign';
+import { useRolloutOptions } from '../hooks/useRolloutOptions';
 import { CampaignRegisterForm } from './CampaignRegisterForm';
 import { RejectionGuide } from './RejectionGuide';
 
@@ -15,6 +16,7 @@ export function CampaignRegisterPage() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const artifacts = useArtifactOptions();
+  const rolloutOptions = useRolloutOptions();
   const registration = useRegisterCampaign();
 
   // 입력을 고치면 지난 실패 안내는 맞지 않으므로 지운다
@@ -34,6 +36,9 @@ export function CampaignRegisterPage() {
             artifactOptions={artifacts.data}
             isArtifactsLoadFailed={artifacts.isError}
             onRetryArtifacts={() => void artifacts.refetch()}
+            rolloutOptions={rolloutOptions.data}
+            isRolloutOptionsLoadFailed={rolloutOptions.isError}
+            onRetryRolloutOptions={() => void rolloutOptions.refetch()}
             initialArtifactId={parseId(searchParams.get('artifactId'))}
             isSubmitting={registration.isPending}
             error={registration.error}

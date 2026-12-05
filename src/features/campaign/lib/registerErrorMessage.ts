@@ -10,7 +10,8 @@ export type ErrorMessage = {
 const MESSAGE_BY_CODE: Record<string, ErrorMessage> = {
   INVALID_INPUT: {
     title: '입력값이 올바르지 않습니다',
-    description: '필수 값과 현재 버전 범위, 시작·종료 일시를 확인하세요',
+    // 서버는 어느 칸이 틀렸는지 알려 주지 않아 폼 전체 안내로 보여 준다
+    description: '필수 값과 현재 버전 범위, 시작·종료 일시, 카나리 정책을 확인하세요',
   },
   ARTIFACT_NOT_FOUND: {
     title: '선택한 파일을 찾을 수 없습니다',
