@@ -9,6 +9,7 @@ import type { CampaignDetail } from '../api/campaignSchemas';
 import { formatTargetList, formatVersionRange } from '../lib/formatTarget';
 import { formatUtcDateTime } from '../lib/formatUtc';
 import { CampaignStatusBadge } from './CampaignStatusBadge';
+import { RolloutPolicySummary } from './RolloutPolicySummary';
 
 type CampaignInfoCardProps = {
   campaign: CampaignDetail;
@@ -56,6 +57,7 @@ export function CampaignInfoCard({ campaign, action }: CampaignInfoCardProps) {
         </KeyValue>
         <KeyValue label="등록 일시">{formatUtcDateTime(campaign.createdAt)}</KeyValue>
       </dl>
+      <RolloutPolicySummary rollout={campaign.rollout} />
     </section>
   );
 }

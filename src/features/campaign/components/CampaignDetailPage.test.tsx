@@ -74,6 +74,41 @@ describe('CampaignDetailPage', () => {
     );
   });
 
+  it('카나리 캠페인은 등록 때 고른 정책을 보여 준다', async () => {
+    renderPage();
+
+    await screen.findByRole('heading', { name: 'MODEL-A 1.1.0 배포' });
+    const info = screen.getByRole('region', { name: '캠페인 정보' });
+    expect(within(info).getByRole('heading', { name: '배포 방식' })).toBeInTheDocument();
+    expect(within(info).getByText('카나리')).toBeInTheDocument();
+    expect(within(info).getByText('선정 방식').nextElementSibling).toHaveTextContent(
+      '비율 (차량 ID 해시)',
+    );
+    expect(within(info).getByText('단계').nextElementSibling).toHaveTextContent(
+      '1% → 10% → 50% → 100%',
+    );
+    expect(within(info).getByText('승격').nextElementSibling).toHaveTextContent(
+      '자동 승격 · 성공률 95% 이상 · 결과 보고 10대 이상 · 60분 대기',
+    );
+    expect(within(info).getByText('자동 중단').nextElementSibling).toHaveTextContent(
+      '실패율 5% 초과 시 일시 중지 (결과 보고 10대 이상)',
+    );
+  });
+
+  it('정책이 없는 캠페인은 전체 배포로 보여 준다', async () => {
+    server.use(
+      http.get(DETAIL_PATH, () =>
+        HttpResponse.json(success({ ...campaignDetailFixture, rollout: null })),
+      ),
+    );
+    renderPage();
+
+    await screen.findByRole('heading', { name: 'MODEL-A 1.1.0 배포' });
+    const info = screen.getByRole('region', { name: '캠페인 정보' });
+    expect(within(info).getByText('전체 배포')).toBeInTheDocument();
+    expect(within(info).queryByText('선정 방식')).not.toBeInTheDocument();
+  });
+
   it('진행 현황 비율과 실패 사유를 건수 순서로 보여 준다', async () => {
     renderPage();
 
