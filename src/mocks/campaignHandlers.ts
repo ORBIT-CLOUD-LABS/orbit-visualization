@@ -43,6 +43,17 @@ export const campaignDetailFixture = {
   startAt: '2026-10-28T00:00:00Z',
   endAt: '2026-11-28T00:00:00Z',
   createdAt: '2026-10-27T09:00:00Z',
+  // 서버 CampaignRolloutResponse. 진행 상태(currentStage·stageStartedAt)는 화면이 쓰지 않는다
+  rollout: {
+    selection: 'RATIO',
+    priorityValues: [],
+    stages: [1, 10, 50, 100],
+    promotion: 'AUTO',
+    autoPromotion: { minSuccessRate: 95, minReportCount: 10, minWaitMinutes: 60 },
+    autoHalt: { maxFailureRate: 5, minReportCount: 10 },
+    currentStage: 2,
+    stageStartedAt: '2026-10-29T00:00:00Z',
+  },
 };
 
 export const campaignStatsFixture = {
