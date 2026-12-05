@@ -39,7 +39,7 @@ export function useVehicleStatusStream(
         }
         onChanges(vehicleStatusChangesSchema.parse(JSON.parse(message.data)));
       },
-      onKeepAlive: () => {
+      onReceive: () => {
         setLastKeepAliveAt(Date.now());
       },
       onStatusChange: (next) => {
