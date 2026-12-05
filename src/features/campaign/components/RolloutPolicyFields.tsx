@@ -10,14 +10,9 @@ import {
   type RolloutFormField,
   type RolloutFormValues,
 } from '../lib/rolloutFormValues';
+import { rolloutPromotionLabel, rolloutSelectionLabel } from '../lib/rolloutLabels';
 import { RolloutStagesField } from './RolloutStagesField';
 import { TagInput } from './TagInput';
-
-const SELECTION_LABEL: Record<RolloutSelection, string> = {
-  RATIO: '비율 (차량 ID 해시)',
-  REGION_PRIORITY: '지역 우선',
-  FACTORY_PRIORITY: '공장 우선',
-};
 
 const SELECTION_HELP: Record<RolloutSelection, string> = {
   RATIO: '차량 ID 해시 순서로 고르므로 단계가 바뀌어도 이미 포함된 차량은 그대로입니다',
@@ -36,11 +31,6 @@ const PRIORITY_INPUT: Record<
     help: '1개 이상. 대상 지역을 정했다면 그 안의 값만 고를 수 있습니다',
   },
   FACTORY_PRIORITY: { label: '우선할 공장', help: '1개 이상. 차량에 등록된 생산 공장 기준입니다' },
-};
-
-const PROMOTION_LABEL: Record<RolloutPromotion, string> = {
-  MANUAL: '수동 승격',
-  AUTO: '자동 승격',
 };
 
 const PROMOTION_HELP: Record<RolloutPromotion, string> = {
@@ -128,7 +118,7 @@ export function RolloutPolicyFields({
                   onChange={() => changeSelection(selection)}
                   className="sr-only"
                 />
-                {SELECTION_LABEL[selection]}
+                {rolloutSelectionLabel(selection)}
               </label>
             );
           })}
@@ -168,7 +158,7 @@ export function RolloutPolicyFields({
                 onChange={() => onChange('promotion', promotion)}
                 className="size-4 accent-primary"
               />
-              {PROMOTION_LABEL[promotion]}
+              {rolloutPromotionLabel(promotion)}
             </label>
           ))}
         </div>
