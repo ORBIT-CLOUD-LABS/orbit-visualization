@@ -28,8 +28,9 @@ export function DeployModeField({
 
   return (
     <fieldset disabled={disabled} className="flex min-w-0 flex-col gap-3">
-      <legend className="text-md font-bold text-fg">배포 방식</legend>
-      <p className="-mt-2.5 text-xs text-fg-muted">
+      {/* legend 는 flex 간격을 받지 않아 아래 설명과의 간격을 legend 쪽 여백으로 둔다 */}
+      <legend className="mb-0.5 text-md font-bold text-fg">배포 방식</legend>
+      <p className="text-xs text-fg-muted">
         고르지 않으면 지금처럼 대상 차량 전체에 한 번에 배포합니다
       </p>
       <div className="grid gap-4 md:grid-cols-2">
