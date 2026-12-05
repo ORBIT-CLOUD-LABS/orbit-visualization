@@ -12,14 +12,9 @@ import { useVehicleStatusStream, type VehicleStatusStream } from './useVehicleSt
 export const FIRST_CONNECT_WAIT_MS = 3000;
 
 export type DashboardVehicles = {
-  /** 스냅샷에 SSE 변경분을 합친 전체 차량 상태 */
+  /** 스냅샷에 SSE 변경분을 합친 전체 차량 상태. dataUpdatedAt 이 마지막 갱신 시각이다 */
   query: UseQueryResult<VehicleStatusSnapshot>;
   connection: VehicleStatusStream;
-  /**
-   * 스냅샷·변경분·keep-alive 중 마지막으로 받은 시각(ms). 스냅샷을 받기 전에는 null.
-   * 차량 변경이 없어도 서버가 keep-alive 를 보낼 때마다 바뀐다
-   */
-  lastUpdatedAt: number | null;
 };
 
 /**
@@ -112,12 +107,5 @@ export function useDashboardVehicles(): DashboardVehicles {
     );
   }, [data, fetchStatus, queryClient]);
 
-  // SSE 변경분도 setQueryData 로 들어오므로 dataUpdatedAt 이 데이터를 마지막으로 받은 시각이다.
-  // 화면에 데이터가 없는데 갱신 시각만 보이지 않도록 스냅샷을 받기 전의 keep-alive 는 세지 않는다
-  const lastUpdatedAt =
-    query.dataUpdatedAt === 0
-      ? null
-      : Math.max(query.dataUpdatedAt, connection.lastKeepAliveAt ?? 0);
-
-  return { query, connection, lastUpdatedAt };
+  return { query, connection };
 }

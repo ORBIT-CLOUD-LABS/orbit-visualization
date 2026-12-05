@@ -3,7 +3,7 @@ import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { MemoryRouter } from 'react-router';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { failure } from '@/mocks/apiEnvelope';
 import { CDN_EDGES_URL, cdnEdgeStatusFixture, cdnEdgesResponse } from '@/mocks/cdnEdgeHandlers';
@@ -43,6 +43,10 @@ describe('DashboardPage', () => {
 
   beforeEach(() => {
     sse = fakeSseClient();
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
   });
 
   it('SSE 연결 뒤 스냅샷으로 통계와 차량 목록을 그린다', async () => {
@@ -117,21 +121,26 @@ describe('DashboardPage', () => {
     expect(sse.reconnect).toHaveBeenCalledOnce();
   });
 
-  it('keep-alive 를 받으면 마지막 갱신 시각을 바꾸고 끊김 경고에도 같은 시각을 보여 준다', async () => {
+  it('keep-alive 를 받으면 연결 확인 시각만 바꾸고 마지막 갱신 시각은 그대로 둔다', async () => {
+    // Date 만 고정한다. timer 까지 바꾸면 findBy 가 멈춘다
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date(2026, 10, 24, 10, 0, 31));
     renderPage();
     sse.setStatus('connected');
     await screen.findByRole('link', { name: 'VH-0001' });
+    expect(screen.getByText(/^마지막 갱신/)).toHaveTextContent('마지막 갱신 10:00:31');
+    expect(screen.getByText(/^연결 확인/)).toHaveTextContent('연결 확인 —');
 
-    // 스냅샷을 받은 시각보다 늦어야 해서 먼 미래로 둔다
-    vi.spyOn(Date, 'now').mockReturnValue(new Date(2099, 0, 1, 10, 0, 46).getTime());
+    vi.setSystemTime(new Date(2026, 10, 24, 10, 0, 46));
     sse.keepAlive();
 
-    expect(screen.getByText('10:00:46')).toBeInTheDocument();
+    expect(screen.getByText(/^연결 확인/)).toHaveTextContent('연결 확인 10:00:46');
+    expect(screen.getByText(/^마지막 갱신/)).toHaveTextContent('마지막 갱신 10:00:31');
 
     sse.setStatus('disconnected');
 
     expect(
-      screen.getByText('실시간 연결이 끊겨 화면이 갱신되지 않습니다. 마지막 갱신 10:00:46'),
+      screen.getByText('실시간 연결이 끊겨 화면이 갱신되지 않습니다. 마지막 갱신 10:00:31'),
     ).toBeInTheDocument();
   });
 

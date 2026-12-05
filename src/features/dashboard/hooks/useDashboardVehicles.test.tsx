@@ -277,56 +277,64 @@ describe('useDashboardVehicles', () => {
     expect(result.current.query.data?.vehicles).toHaveLength(1);
   });
 
-  describe('마지막 갱신 시각', () => {
+  describe('스트림에서 마지막으로 받은 시각', () => {
+    const SNAPSHOT_AT = new Date(2026, 10, 24, 10, 0, 31).getTime();
     const KEEP_ALIVE_INTERVAL_MS = 15_000;
 
-    async function renderWithSnapshot() {
-      const rendered = renderDashboardVehicles();
-      sse.setStatus('connected');
-      await waitFor(() => {
-        expect(rendered.result.current.query.data).toBeDefined();
-      });
-      const snapshotAt = rendered.result.current.lastUpdatedAt;
-      if (snapshotAt === null) {
-        throw new Error('스냅샷을 받았는데 마지막 갱신 시각이 없습니다');
-      }
-      return { ...rendered, snapshotAt };
-    }
-
-    it('차량 변경이 없어도 keep-alive 를 받을 때마다 받은 시각으로 바뀐다', async () => {
-      const { result, snapshotAt } = await renderWithSnapshot();
-      const now = vi.spyOn(Date, 'now');
-
-      now.mockReturnValue(snapshotAt + KEEP_ALIVE_INTERVAL_MS);
-      sse.keepAlive();
-      expect(result.current.lastUpdatedAt).toBe(snapshotAt + KEEP_ALIVE_INTERVAL_MS);
-
-      now.mockReturnValue(snapshotAt + KEEP_ALIVE_INTERVAL_MS * 2);
-      sse.keepAlive();
-      expect(result.current.lastUpdatedAt).toBe(snapshotAt + KEEP_ALIVE_INTERVAL_MS * 2);
+    // Date 만 고정한다. timer 까지 바꾸면 Query 알림과 waitFor 가 멈춘다
+    beforeEach(() => {
+      vi.useFakeTimers({ toFake: ['Date'] });
+      vi.setSystemTime(SNAPSHOT_AT);
     });
 
-    it('keep-alive 뒤에 변경분을 받으면 변경분을 받은 시각으로 바뀐다', async () => {
-      const { result, snapshotAt } = await renderWithSnapshot();
-      const now = vi.spyOn(Date, 'now');
-      now.mockReturnValue(snapshotAt + KEEP_ALIVE_INTERVAL_MS);
-      sse.keepAlive();
-
-      now.mockReturnValue(snapshotAt + KEEP_ALIVE_INTERVAL_MS + 1000);
-      sse.emit('vehicles', [vehicleStatusFixture({ updatedAt: LATER, lastResult: 'FAILED' })]);
-
-      // 캐시 변경은 다음 틱에 훅 결과로 온다
-      await waitFor(() => {
-        expect(result.current.lastUpdatedAt).toBe(snapshotAt + KEEP_ALIVE_INTERVAL_MS + 1000);
-      });
-    });
-
-    it('스냅샷을 받기 전에는 keep-alive 를 받아도 없다', () => {
+    it('아무것도 받기 전에는 없다', () => {
       const { result } = renderDashboardVehicles();
 
-      sse.keepAlive();
+      expect(result.current.connection.lastReceivedAt).toBeNull();
+    });
 
-      expect(result.current.lastUpdatedAt).toBeNull();
+    it('keep-alive 를 받을 때마다 받은 시각으로 바뀌고 마지막 갱신 시각은 그대로 둔다', async () => {
+      const { result } = renderDashboardVehicles();
+      sse.setStatus('connected');
+      await waitFor(() => {
+        expect(result.current.query.dataUpdatedAt).toBe(SNAPSHOT_AT);
+      });
+
+      vi.setSystemTime(SNAPSHOT_AT + KEEP_ALIVE_INTERVAL_MS);
+      sse.keepAlive();
+      expect(result.current.connection.lastReceivedAt).toBe(SNAPSHOT_AT + KEEP_ALIVE_INTERVAL_MS);
+
+      vi.setSystemTime(SNAPSHOT_AT + KEEP_ALIVE_INTERVAL_MS * 2);
+      sse.keepAlive();
+      expect(result.current.connection.lastReceivedAt).toBe(
+        SNAPSHOT_AT + KEEP_ALIVE_INTERVAL_MS * 2,
+      );
+      expect(result.current.query.dataUpdatedAt).toBe(SNAPSHOT_AT);
+    });
+
+    it('변경분을 받으면 마지막 갱신 시각과 함께 바뀐다', async () => {
+      const { result } = renderDashboardVehicles();
+      sse.setStatus('connected');
+      await waitFor(() => {
+        expect(result.current.query.dataUpdatedAt).toBe(SNAPSHOT_AT);
+      });
+
+      vi.setSystemTime(SNAPSHOT_AT + 1000);
+      sse.emit('vehicles', [vehicleStatusFixture({ updatedAt: LATER, lastResult: 'FAILED' })]);
+
+      expect(result.current.connection.lastReceivedAt).toBe(SNAPSHOT_AT + 1000);
+      // 캐시 변경은 다음 틱에 훅 결과로 온다
+      await waitFor(() => {
+        expect(result.current.query.dataUpdatedAt).toBe(SNAPSHOT_AT + 1000);
+      });
+    });
+
+    it('vehicles 가 아닌 이벤트를 받아도 바뀐다', () => {
+      const { result } = renderDashboardVehicles();
+
+      sse.emit('other', []);
+
+      expect(result.current.connection.lastReceivedAt).toBe(SNAPSHOT_AT);
     });
   });
 
