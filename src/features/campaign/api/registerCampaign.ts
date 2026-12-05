@@ -1,7 +1,26 @@
 import { httpClient } from '@/shared/api/httpClient';
 import { parseApiResponse } from '@/shared/api/parseApiResponse';
 
-import { campaignRegistrationSchema, type CampaignRegistration } from './campaignSchemas';
+import {
+  campaignRegistrationSchema,
+  type CampaignRegistration,
+  type RolloutPromotion,
+  type RolloutSelection,
+} from './campaignSchemas';
+
+// 서버 RegisterCampaignRequest.Rollout. 쓰지 않는 조건은 키를 빼고 보낸다
+export type RolloutInput = {
+  selection: RolloutSelection;
+  /** 우선 방식에서만. 먼저 채울 지역·공장 */
+  priorityValues?: string[];
+  /** 단계별 누적 비율(%). 마지막은 100 */
+  stages: number[];
+  promotion: RolloutPromotion;
+  /** AUTO 에서만 */
+  autoPromotion?: { minSuccessRate: number; minReportCount: number; minWaitMinutes: number };
+  /** 자동 중단을 쓸 때만 */
+  autoHalt?: { maxFailureRate: number; minReportCount: number };
+};
 
 // 서버 RegisterCampaignRequest
 export type RegisterCampaignInput = {
@@ -23,6 +42,8 @@ export type RegisterCampaignInput = {
   /** ISO-8601 UTC */
   startAt: string;
   endAt: string;
+  /** 카나리 정책. 없으면 대상 전체에 한 번에 배포한다 */
+  rollout?: RolloutInput;
 };
 
 /**
