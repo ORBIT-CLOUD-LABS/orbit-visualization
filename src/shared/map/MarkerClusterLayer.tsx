@@ -8,27 +8,38 @@ import {
 import { divIcon, MarkerClusterGroup, type MarkerCluster } from 'leaflet';
 // leaflet 이 만든 전역 L 에 MarkerClusterGroup 을 붙인다. leaflet import 뒤에 둔다
 import 'leaflet.markercluster';
+// 묶음이 갈라지고 합쳐질 때의 이동 애니메이션. 기본 색 테마(MarkerCluster.Default.css)는 쓰지 않는다
+import 'leaflet.markercluster/dist/MarkerCluster.css';
 import type { PropsWithChildren } from 'react';
 
 const CLUSTER_ICON_SIZE = 32;
 
-// 성공·실패 색과 헷갈리지 않도록 플러그인 기본 색(초록·노랑·주황) 대신 중립색으로 그린다.
-// leaflet.css 의 .leaflet-marker-icon { display: block } 이 utilities 레이어보다 앞서므로 flex 는 ! 로 올린다
+// 성공·실패 색과 헷갈리지 않도록 플러그인 기본 색(초록·노랑·주황) 대신 중립색으로 그린다
 const CLUSTER_ICON_CLASS =
-  'flex! items-center justify-center rounded-full bg-inverse/80 text-xs font-medium text-fg-inverse ring-4 ring-inverse/20';
+  'rounded-full bg-inverse/80 text-xs font-medium text-fg-inverse ring-4 ring-inverse/20';
+// 아이콘 바깥 요소는 leaflet.css 가 display: block 으로 정하므로 가운데 정렬은 안쪽 요소에 둔다
+const CLUSTER_CONTENT_CLASS = 'flex size-full items-center justify-center';
 
 type MarkerClusterLayerProps = PropsWithChildren<LayerProps> & {
-  /** 묶음 아이콘의 이름. 화면 읽기 도구가 읽는다. 예: count => `차량 ${count}대` */
+  /** 묶음 아이콘의 이름. 화면 읽기 도구가 읽는다. 처음 값만 쓴다. 예: count => `차량 ${count}대` */
   clusterLabel: (count: number) => string;
 };
 
 function createClusterIcon(cluster: MarkerCluster, clusterLabel: (count: number) => string) {
   const count = cluster.getChildCount();
+  // 아이콘 요소(role="button")의 이름은 내용에서 나온다. span 의 aria-label 은 읽히지 않으므로
+  // 숫자는 화면에만 보이고, 읽기 도구에는 숨긴 문구를 읽게 한다
+  const content = document.createElement('span');
+  content.className = CLUSTER_CONTENT_CLASS;
+  const visibleCount = document.createElement('span');
+  visibleCount.textContent = String(count);
+  visibleCount.setAttribute('aria-hidden', 'true');
   const label = document.createElement('span');
-  label.textContent = String(count);
-  label.setAttribute('aria-label', clusterLabel(count));
+  label.className = 'sr-only';
+  label.textContent = clusterLabel(count);
+  content.append(visibleCount, label);
   return divIcon({
-    html: label,
+    html: content,
     className: CLUSTER_ICON_CLASS,
     iconSize: [CLUSTER_ICON_SIZE, CLUSTER_ICON_SIZE],
   });
@@ -49,7 +60,6 @@ function createClusterGroup(
 
 /**
  * 가까운 마커를 묶어 대수로 보여 주는 레이어. 자식으로 CircleMarker 등을 넣는다.
- * 개별 마커는 감싼 MapPane 에 그리고, 묶음 아이콘은 기본 markerPane 에 그린다.
- * 묶음은 대개 Edge 근처에 생기므로 Edge 마커보다 위에 두어야 대수가 가리지 않는다 (Edge 이름 라벨은 그보다 위 tooltipPane)
+ * 묶음 아이콘은 다른 지도 도형에 가리지 않도록 감싼 MapPane 이 아닌 기본 markerPane 에 그린다
  */
 export const MarkerClusterLayer = createLayerComponent(createClusterGroup);
