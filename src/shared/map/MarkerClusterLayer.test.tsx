@@ -1,4 +1,4 @@
-import { act, render, waitFor } from '@testing-library/react';
+import { act, render, screen, waitFor } from '@testing-library/react';
 import type { MarkerClusterGroup } from 'leaflet';
 import { createRef, type Ref } from 'react';
 import { CircleMarker, MapContainer, Pane } from 'react-leaflet';
@@ -70,14 +70,32 @@ describe('MarkerClusterLayer', () => {
     expect(() => vi.advanceTimersByTime(1000)).not.toThrow();
   });
 
-  it('자식 마커가 바뀌면 묶음 아이콘을 다시 그린다', () => {
-    const { ref, rerender } = renderLayer(NEARBY);
-    if (!ref.current) throw new Error('묶음 레이어가 없다');
-    const refresh = vi.spyOn(ref.current, 'refreshClusters');
+  describe('묶음 아이콘이 그려진 뒤', () => {
+    /** jsdom 지도는 크기가 0 이라 묶음이 보이지 않는다. 크기를 주고 묶음 아이콘이 그려질 때까지 기다린다 */
+    async function renderDrawnCluster() {
+      vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(800);
+      vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockReturnValue(600);
+      const view = renderLayer(NEARBY);
+      await waitFor(() => expect(screen.getByText('차량 2대')).toBeInTheDocument());
+      if (!view.ref.current) throw new Error('묶음 레이어가 없다');
+      return { ...view, refresh: vi.spyOn(view.ref.current, 'refreshClusters') };
+    }
 
-    rerender(NEARBY.map((marker) => ({ ...marker, fillColor: '#ea580c' })));
+    it('안에 든 마커 색이 바뀌면 그 묶음을 다시 그린다', async () => {
+      const { rerender, refresh } = await renderDrawnCluster();
 
-    expect(refresh).toHaveBeenCalled();
+      rerender(NEARBY.map((marker) => ({ ...marker, fillColor: '#ea580c' })));
+
+      expect(refresh).toHaveBeenCalledTimes(1);
+    });
+
+    it('색이 그대로면 다시 그리지 않는다', async () => {
+      const { rerender, refresh } = await renderDrawnCluster();
+
+      rerender(NEARBY.map((marker) => ({ ...marker })));
+
+      expect(refresh).not.toHaveBeenCalled();
+    });
   });
 });
 

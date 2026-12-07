@@ -9,7 +9,7 @@ import {
   CircleMarker,
   divIcon,
   MarkerClusterGroup,
-  type Marker,
+  type Layer,
   type MarkerCluster,
 } from 'leaflet';
 // leaflet 이 만든 전역 L 에 MarkerClusterGroup 을 붙인다. leaflet import 뒤에 둔다
@@ -43,11 +43,23 @@ export function clusterIconSize(count: number): number {
   return 32;
 }
 
-function markerFillColor(marker: Marker): string | undefined {
+function markerFillColor(layer: Layer): string | undefined {
   // 묶음에는 CircleMarker 만 넣는다. Leaflet 은 fillColor 가 없으면 color 로 채운다
-  return marker instanceof CircleMarker
-    ? (marker.options.fillColor ?? marker.options.color)
+  return layer instanceof CircleMarker
+    ? (layer.options.fillColor ?? layer.options.color)
     : undefined;
+}
+
+// 묶음 아이콘을 그릴 때 읽은 마커 채움색. 색이 바뀐 마커가 든 묶음만 다시 그리는 데 쓴다
+const drawnFillColors = new WeakMap<Layer, string>();
+
+function readClusterColors(cluster: MarkerCluster): string[] {
+  return cluster.getAllChildMarkers().flatMap((marker) => {
+    const color = markerFillColor(marker);
+    if (color === undefined) return [];
+    drawnFillColors.set(marker, color);
+    return color;
+  });
 }
 
 type ClusterIconOptions = Pick<MarkerClusterLayerProps, 'clusterLabel' | 'trailingColor'>;
@@ -90,11 +102,7 @@ export function createClusterIcon(
 function createClusterGroup(props: MarkerClusterLayerProps, context: LeafletContextInterface) {
   const group = new MarkerClusterGroup({
     iconCreateFunction: (cluster: MarkerCluster) =>
-      createClusterIcon(
-        cluster.getChildCount(),
-        cluster.getAllChildMarkers().flatMap((marker) => markerFillColor(marker) ?? []),
-        props,
-      ),
+      createClusterIcon(cluster.getChildCount(), readClusterColors(cluster), props),
     maxClusterRadius: clusterRadius,
     // 묶음에 마우스를 올렸을 때 그리는 범위 다각형은 차량 마커를 가려 헷갈리므로 끈다
     showCoverageOnHover: false,
@@ -115,9 +123,15 @@ function updateClusterGroup(
   prevProps: MarkerClusterLayerProps,
 ) {
   // 자식 마커의 색은 자식 effect 에서 setStyle 로 바뀌고, 그 뒤에 이 함수가 불린다.
-  // 묶음 아이콘은 색이 바뀐 것을 모르므로 자식이 바뀌면 고리를 다시 그린다
-  if (props.children !== prevProps.children) {
-    group.refreshClusters();
+  // 묶음 아이콘은 색이 바뀐 것을 모르므로, 그릴 때와 색이 달라진 마커가 든 묶음만 다시 그린다
+  if (props.children === prevProps.children) return;
+  const recolored = group.getLayers().filter((layer) => {
+    const drawn = drawnFillColors.get(layer);
+    return drawn !== undefined && drawn !== markerFillColor(layer);
+  });
+  if (recolored.length > 0) {
+    // refreshClusters 는 Layer[] 를 받지 않는 타입이라 같은 뜻인 index 객체로 넘긴다
+    group.refreshClusters(Object.fromEntries(recolored.map((layer, index) => [index, layer])));
   }
 }
 
