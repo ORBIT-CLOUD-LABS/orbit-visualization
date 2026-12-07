@@ -32,7 +32,7 @@ export function CdnEdgeMarker({ edge, pathStyles, popup }: CdnEdgeMarkerProps) {
   return (
     <CircleMarker center={position} radius={9} pathOptions={pathStyles[health]}>
       {/* Leaflet 은 툴팁 className 을 처음에만 붙이므로 상태가 바뀌면 툴팁만 새로 만든다.
-          감싼 MapPane 의 pane 을 물려받지 않도록 기본 툴팁 pane 에 둬 차량 묶음 아이콘에 가리지 않게 한다 */}
+          차량 묶음 아이콘에 가리지 않게 기본 툴팁 pane 에 둔다 (MapPopup 참고) */}
       <Tooltip
         key={health}
         pane="tooltipPane"
