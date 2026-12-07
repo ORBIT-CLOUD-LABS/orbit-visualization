@@ -4,6 +4,7 @@ import type { CampaignStatus } from '../api/campaignSchemas';
 
 const STATUS_TONE: Record<CampaignStatus, BadgeTone> = {
   ACTIVE: 'info',
+  PAUSED: 'pending',
   INACTIVE: 'neutral',
 };
 

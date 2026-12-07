@@ -9,7 +9,7 @@ const campaignSchema = z.object({
   name: z.string(),
   model: z.string(),
   targetVersion: z.string(),
-  status: z.enum(['ACTIVE', 'INACTIVE']),
+  status: z.enum(['ACTIVE', 'PAUSED', 'INACTIVE']),
   startAt: z.iso.datetime(),
   endAt: z.iso.datetime(),
   createdAt: z.iso.datetime(),

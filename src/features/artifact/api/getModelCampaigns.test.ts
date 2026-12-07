@@ -19,4 +19,24 @@ describe('getModelCampaigns', () => {
     await expect(getModelCampaigns('MODEL-A')).resolves.toEqual([]);
     expect(model).toBe('MODEL-A');
   });
+
+  it('일시 중지한 캠페인도 받는다', async () => {
+    const paused = {
+      campaignId: 7,
+      name: 'MODEL-A 1.1.0 배포',
+      model: 'MODEL-A',
+      targetVersion: '1.1.0',
+      status: 'PAUSED',
+      startAt: '2026-10-28T00:00:00Z',
+      endAt: '2026-11-28T00:00:00Z',
+      createdAt: '2026-10-27T09:00:00Z',
+    };
+    server.use(
+      http.get('/api/v1/admin/campaigns', () =>
+        HttpResponse.json(success({ campaigns: [paused] })),
+      ),
+    );
+
+    await expect(getModelCampaigns('MODEL-A')).resolves.toEqual([paused]);
+  });
 });

@@ -18,6 +18,7 @@ import { useArtifactCampaigns } from '../hooks/useArtifactCampaigns';
 
 const STATUS_TONE: Record<ArtifactCampaign['status'], BadgeTone> = {
   ACTIVE: 'info',
+  PAUSED: 'pending',
   INACTIVE: 'neutral',
 };
 

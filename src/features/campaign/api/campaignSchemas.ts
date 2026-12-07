@@ -1,6 +1,7 @@
 import { z } from 'zod';
 
-export const CAMPAIGN_STATUSES = ['ACTIVE', 'INACTIVE'] as const;
+// 서버 CampaignStatus. PAUSED 는 관리자가 멈추거나 카나리 자동 중단이 멈춘 캠페인이다
+export const CAMPAIGN_STATUSES = ['ACTIVE', 'PAUSED', 'INACTIVE'] as const;
 
 const campaignStatusSchema = z.enum(CAMPAIGN_STATUSES);
 

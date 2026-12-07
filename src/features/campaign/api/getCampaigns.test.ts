@@ -12,10 +12,21 @@ describe('getCampaigns', () => {
     await expect(getCampaigns()).resolves.toEqual(campaignFixtures);
   });
 
+  it('일시 중지한 캠페인도 받는다', async () => {
+    const paused = { ...campaignFixtures[0], status: 'PAUSED' };
+    server.use(
+      http.get('/api/v1/admin/campaigns', () =>
+        HttpResponse.json(success({ campaigns: [paused] })),
+      ),
+    );
+
+    await expect(getCampaigns()).resolves.toEqual([paused]);
+  });
+
   it('모르는 상태가 오면 오류를 던진다', async () => {
     server.use(
       http.get('/api/v1/admin/campaigns', () =>
-        HttpResponse.json(success({ campaigns: [{ ...campaignFixtures[0], status: 'PAUSED' }] })),
+        HttpResponse.json(success({ campaigns: [{ ...campaignFixtures[0], status: 'ARCHIVED' }] })),
       ),
     );
 
