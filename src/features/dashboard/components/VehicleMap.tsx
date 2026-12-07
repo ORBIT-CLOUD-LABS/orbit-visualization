@@ -68,6 +68,8 @@ export function VehicleMap({ markers, edges, isReadyToFit }: VehicleMapProps) {
   return (
     <BaseMap
       className="min-h-52.5 flex-1"
+      // 차량이 수천 대여도 SVG 요소를 대수만큼 만들지 않도록 차량 점을 Canvas 에 그린다
+      preferCanvas
       tileErrorMessage="지도를 불러오지 못했습니다. 차량 목록은 그대로 볼 수 있습니다."
       overlay={
         <>
@@ -78,7 +80,10 @@ export function VehicleMap({ markers, edges, isReadyToFit }: VehicleMapProps) {
     >
       <FitBoundsOnce getBounds={isReadyToFit ? getBounds : null} />
       <MapPane layer="vehicles">
-        <MarkerClusterLayer clusterLabel={formatClusterLabel}>
+        <MarkerClusterLayer
+          clusterLabel={formatClusterLabel}
+          trailingColor={styles.vehicle.unassigned.normal.fillColor}
+        >
           {markers.map((marker) => (
             <CircleMarker
               key={marker.vehicleId}
