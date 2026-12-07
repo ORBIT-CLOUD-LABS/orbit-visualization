@@ -23,8 +23,13 @@ import { VehicleMarkerPopup } from './VehicleMarkerPopup';
 
 // Edge 별 항목 뒤에 붙인다. 지도 마커와 같은 색·테두리로 그린다 (createMapPathStyles)
 const VEHICLE_LEGEND_ITEMS: readonly MapLegendItem[] = [
-  { label: '미배정 차량', swatches: [{ shape: 'dot', colorClass: 'bg-neutral' }] },
   {
+    id: 'vehicle-unassigned',
+    label: '미배정 차량',
+    swatches: [{ shape: 'dot', colorClass: 'bg-neutral' }],
+  },
+  {
+    id: 'vehicle-failed',
     label: '업데이트 실패',
     swatches: [{ shape: 'dot', colorClass: 'bg-neutral ring-2 ring-danger' }],
   },

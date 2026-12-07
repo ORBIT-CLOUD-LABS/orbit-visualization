@@ -14,6 +14,7 @@ export function edgeLegendItems(
   return withEdgeColors(edges).map(({ edge, color }) => {
     const colorClass = EDGE_COLOR_BG_CLASS[color];
     return {
+      id: `edge-${edge.edgeId}`,
       label: edge.name,
       swatches: withVehicle
         ? [
