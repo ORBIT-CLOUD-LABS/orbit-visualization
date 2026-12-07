@@ -19,6 +19,7 @@ import 'leaflet.markercluster/dist/MarkerCluster.css';
 import type { PropsWithChildren } from 'react';
 
 import { clusterRingGradient, countClusterColors } from './clusterColorRing';
+import { clusterRadius } from './clusterRadius';
 
 // 아이콘 바깥 요소는 leaflet.css 가 display: block 으로 정하므로 모양과 정렬은 안쪽 요소에 둔다
 const CLUSTER_ICON_CLASS = 'rounded-full shadow-sm';
@@ -93,6 +94,7 @@ function createClusterGroup(props: MarkerClusterLayerProps, context: LeafletCont
         cluster.getAllChildMarkers().flatMap((marker) => markerFillColor(marker) ?? []),
         props,
       ),
+    maxClusterRadius: clusterRadius,
     // 묶음에 마우스를 올렸을 때 그리는 범위 다각형은 차량 마커를 가려 헷갈리므로 끈다
     showCoverageOnHover: false,
   });
