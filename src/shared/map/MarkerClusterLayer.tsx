@@ -98,8 +98,9 @@ function createClusterGroup(props: MarkerClusterLayerProps, context: LeafletCont
     maxClusterRadius: clusterRadius,
     // 묶음에 마우스를 올렸을 때 그리는 범위 다각형은 차량 마커를 가려 헷갈리므로 끈다
     showCoverageOnHover: false,
-    // 수천 대를 한 번에 넣을 때 화면이 멈추지 않도록 나눠 넣는다. 한 번에 넣는 일은 아래 container 가 맡는다
-    chunkedLoading: true,
+    // chunkedLoading 은 켜지 않는다. 나눠 넣는 동안에는 hasLayer 가 false 라 그사이 빠진 차량을 빼지 못하고,
+    // 넣는 도중 지도를 벗어나면 남은 차례가 지워진 지도를 불러 오류가 난다. 멈출 방법도 플러그인에 없다.
+    // 대신 한 렌더에서 들어온 차량은 아래 container 가 모아 addLayers 한 번으로 넣는다
   });
   // 자식 마커가 지도 대신 이 묶음 레이어에 모아 들어가도록 context 의 layerContainer 를 바꾼다
   return createElementObject(

@@ -8,7 +8,7 @@ type LayerContainer = {
 
 /**
  * react-leaflet 은 자식 레이어를 effect 마다 하나씩 addLayer 로 넣는다. 묶음 레이어는 한 개씩 넣으면
- * 넣을 때마다 묶음을 다시 계산하고 chunkedLoading 도 쓰지 못하므로, 한 렌더에서 들어온 추가·삭제를
+ * 넣을 때마다 묶음 범위·아이콘을 다시 계산하므로, 한 렌더에서 들어온 추가·삭제를
  * 모았다가 다음 microtask 에 addLayers·removeLayers 로 한 번에 넘긴다
  */
 export function createBatchedLayerContainer(group: MarkerClusterGroup): LayerContainer {

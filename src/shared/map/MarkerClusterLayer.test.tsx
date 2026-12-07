@@ -1,8 +1,8 @@
-import { render, waitFor } from '@testing-library/react';
+import { act, render, waitFor } from '@testing-library/react';
 import type { MarkerClusterGroup } from 'leaflet';
 import { createRef, type Ref } from 'react';
 import { CircleMarker, MapContainer, Pane } from 'react-leaflet';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { clusterIconSize, createClusterIcon, MarkerClusterLayer } from './MarkerClusterLayer';
 
@@ -42,11 +42,32 @@ function renderLayer(markers: readonly TestMarker[]) {
 const ICON_OPTIONS = { clusterLabel: (count: number) => `차량 ${count}대` };
 
 describe('MarkerClusterLayer', () => {
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
   it('자식 마커를 지도 대신 묶음 레이어에 넣는다', async () => {
     const { ref } = renderLayer(NEARBY);
 
     // 자식 마커는 모았다가 한 번에 넣으므로 렌더 직후가 아니라 다음 microtask 에 들어간다
     await waitFor(() => expect(ref.current?.getLayers()).toHaveLength(2));
+  });
+
+  it('차량을 넣는 도중 지도를 벗어나도 오류가 나지 않는다', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout'] });
+    // 시각을 잴 때마다 150ms 씩 흐르게 해, 200대를 넣은 뒤 남은 차량을 다음 차례로 미루는 상황을 만든다
+    let now = 0;
+    vi.spyOn(Date.prototype, 'getTime').mockImplementation(() => (now += 150));
+    const many = Array.from({ length: 400 }, (_, index): TestMarker => ({
+      center: [37.5 + index * 0.001, 127],
+      fillColor: '#2563eb',
+    }));
+    const { unmount } = render(layerTree(createRef(), many));
+    await act(() => Promise.resolve());
+
+    unmount();
+
+    expect(() => vi.advanceTimersByTime(1000)).not.toThrow();
   });
 
   it('자식 마커가 바뀌면 묶음 아이콘을 다시 그린다', () => {
