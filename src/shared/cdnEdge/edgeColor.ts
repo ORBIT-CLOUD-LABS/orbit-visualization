@@ -33,3 +33,11 @@ export function withEdgeColors(
 export function edgeColorsById(edges: readonly CdnEdgeStatus[]): ReadonlyMap<string, EdgeColor> {
   return new Map(withEdgeColors(edges).map(({ edge, color }) => [edge.edgeId, color]));
 }
+
+/** 없을 수도 있는 edgeId(차량의 배정 Edge 등)의 구분색. edgeId 가 없거나 목록에 없는 Edge 면 undefined */
+export function edgeColorOf(
+  edgeColors: ReadonlyMap<string, EdgeColor>,
+  edgeId: string | null,
+): EdgeColor | undefined {
+  return edgeId === null ? undefined : edgeColors.get(edgeId);
+}

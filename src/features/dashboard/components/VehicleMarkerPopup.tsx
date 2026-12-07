@@ -11,15 +11,15 @@ import type { VehicleMarker } from '../lib/toVehicleMarkers';
 
 type VehicleMarkerPopupProps = {
   marker: VehicleMarker;
-  /** 배정 Edge 의 구분색. 모르면 undefined */
-  assignedEdgeColor: EdgeColor | undefined;
+  /** 배정 Edge 에 붙일 Edge 구분색 */
+  edgeColors: ReadonlyMap<string, EdgeColor>;
 };
 
 /**
  * 차량 마커를 누르면 보이는 내용. 차량 상세로 가는 링크를 둔다.
  * 지도에는 배정 Edge 를 색으로만 보여 주므로, 실제로 파일을 받은 Edge 는 여기서 함께 보여 준다
  */
-export function VehicleMarkerPopup({ marker, assignedEdgeColor }: VehicleMarkerPopupProps) {
+export function VehicleMarkerPopup({ marker, edgeColors }: VehicleMarkerPopupProps) {
   return (
     <div className="flex flex-col gap-2 font-sans text-xs text-fg">
       <Link
@@ -39,11 +39,7 @@ export function VehicleMarkerPopup({ marker, assignedEdgeColor }: VehicleMarkerP
         <dd className="font-mono">{formatClockTime(marker.locatedAt) ?? EMPTY_VALUE}</dd>
         <dt className="text-fg-muted">배정 Edge</dt>
         <dd className="font-mono">
-          {marker.assignedEdgeId === null ? (
-            EMPTY_VALUE
-          ) : (
-            <EdgeIdWithColor edgeId={marker.assignedEdgeId} color={assignedEdgeColor} />
-          )}
+          <EdgeIdWithColor edgeId={marker.assignedEdgeId} edgeColors={edgeColors} />
         </dd>
         <dt className="text-fg-muted">다운로드 Edge</dt>
         <dd className="font-mono">{marker.downloadedEdgeId ?? EMPTY_VALUE}</dd>

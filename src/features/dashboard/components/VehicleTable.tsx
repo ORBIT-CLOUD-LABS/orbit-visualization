@@ -65,14 +65,7 @@ export function VehicleTable({ vehicles, edgeColors, labelledBy }: VehicleTableP
               </td>
               <td className="px-4 py-3 font-mono">{orEmpty(vehicle.failureReason)}</td>
               <td className="px-4 py-3 font-mono">
-                {vehicle.assignedEdgeId === null ? (
-                  EMPTY_VALUE
-                ) : (
-                  <EdgeIdWithColor
-                    edgeId={vehicle.assignedEdgeId}
-                    color={edgeColors.get(vehicle.assignedEdgeId)}
-                  />
-                )}
+                <EdgeIdWithColor edgeId={vehicle.assignedEdgeId} edgeColors={edgeColors} />
               </td>
               <td className="px-4 py-3 font-mono">{orEmpty(vehicle.downloadedEdgeId)}</td>
               <td className="px-4 py-3 font-mono">

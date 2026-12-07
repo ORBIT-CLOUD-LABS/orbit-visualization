@@ -41,17 +41,16 @@ export function VehicleMiniMap({
 }: VehicleMiniMapProps) {
   const styles = useMapPathStyles();
   const edgeColors = useMemo(() => edgeColorsById(edges), [edges]);
-  const assignedEdge = edges.find((edge) => edge.edgeId === assignedEdgeId);
   // 차량과 배정·가까운 Edge 가 모두 보이게 맞춘다. 먼 Edge 까지 담으면 차량 주변이 너무 작아진다
   const getBounds = useCallback(
     () =>
       computeMapBounds([
         position,
         ...edges
-          .filter((edge) => edge === assignedEdge || edge.edgeId === nearestEdgeId)
+          .filter((edge) => edge.edgeId === assignedEdgeId || edge.edgeId === nearestEdgeId)
           .map(toLatLng),
       ]),
-    [position, edges, assignedEdge, nearestEdgeId],
+    [position, edges, assignedEdgeId, nearestEdgeId],
   );
 
   return (

@@ -65,12 +65,7 @@ export function VehicleSummaryCard({
         </KeyValue>
         <KeyValue label="상태 갱신">{formatTimestamp(vehicle.updatedAt)}</KeyValue>
         <KeyValue label="배정 Edge">
-          {vehicle.assignedEdgeId === null ? null : (
-            <EdgeIdWithColor
-              edgeId={vehicle.assignedEdgeId}
-              color={edgeColors.get(vehicle.assignedEdgeId)}
-            />
-          )}
+          <EdgeIdWithColor edgeId={vehicle.assignedEdgeId} edgeColors={edgeColors} />
         </KeyValue>
         <KeyValue label="다운로드 Edge">{lastUpdate?.edgeId}</KeyValue>
       </dl>

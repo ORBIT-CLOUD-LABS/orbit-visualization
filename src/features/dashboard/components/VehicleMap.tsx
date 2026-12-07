@@ -3,6 +3,7 @@ import { CircleMarker } from 'react-leaflet';
 
 import type { CdnEdgeStatus } from '@/shared/cdnEdge/cdnEdgeSchema';
 import { edgeColorsById } from '@/shared/cdnEdge/edgeColor';
+import { cn } from '@/shared/lib/cn';
 import { BaseMap } from '@/shared/map/BaseMap';
 import { CdnEdgeLayer } from '@/shared/map/CdnEdgeLayer';
 import { computeMapBounds } from '@/shared/map/computeMapBounds';
@@ -16,6 +17,7 @@ import { MapPane } from '@/shared/map/MapPane';
 import { MapPopup } from '@/shared/map/MapPopup';
 import { MarkerClusterLayer } from '@/shared/map/MarkerClusterLayer';
 import { useMapPathStyles } from '@/shared/map/useMapPathStyles';
+import { TONE_CLASS } from '@/shared/ui/toneClass';
 
 import type { VehicleMarker } from '../lib/toVehicleMarkers';
 
@@ -26,12 +28,12 @@ const VEHICLE_LEGEND_ITEMS: readonly MapLegendItem[] = [
   {
     id: 'vehicle-unassigned',
     label: '미배정 차량',
-    swatches: [{ shape: 'dot', colorClass: 'bg-neutral' }],
+    swatches: [{ shape: 'dot', colorClass: TONE_CLASS.neutral.dot }],
   },
   {
     id: 'vehicle-failed',
     label: '업데이트 실패',
-    swatches: [{ shape: 'dot', colorClass: 'bg-neutral ring-2 ring-danger' }],
+    swatches: [{ shape: 'dot', colorClass: cn(TONE_CLASS.neutral.dot, 'ring-2 ring-danger') }],
   },
 ];
 
@@ -90,14 +92,7 @@ export function VehicleMap({ markers, edges, isReadyToFit }: VehicleMapProps) {
               )}
             >
               <MapPopup>
-                <VehicleMarkerPopup
-                  marker={marker}
-                  assignedEdgeColor={
-                    marker.assignedEdgeId === null
-                      ? undefined
-                      : edgeColors.get(marker.assignedEdgeId)
-                  }
-                />
+                <VehicleMarkerPopup marker={marker} edgeColors={edgeColors} />
               </MapPopup>
             </CircleMarker>
           ))}
