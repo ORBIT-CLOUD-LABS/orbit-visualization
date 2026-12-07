@@ -11,10 +11,12 @@ import type { VehicleStatus } from '../api/vehicleStatusSchema';
 
 import { VehicleListCard } from './VehicleListCard';
 
+const EDGE_COLORS = new Map([['edge-seoul', 'edge-1']] as const);
+
 function renderCard(state: QueryState<readonly VehicleStatus[]>) {
   return render(
     <MemoryRouter>
-      <VehicleListCard state={state} />
+      <VehicleListCard state={state} edgeColors={EDGE_COLORS} />
     </MemoryRouter>,
   );
 }
@@ -69,6 +71,19 @@ describe('VehicleListCard', () => {
       'edge-daejeon',
       formatClockTime(lastSeenAt),
     ]);
+  });
+
+  it('배정 Edge 앞에 지도와 같은 Edge 구분색을 붙이고, 색을 모르는 Edge 는 id 만 쓴다', () => {
+    renderVehicles([
+      vehicleStatusFixture({ vehicleId: 'VH-0001', assignedEdgeId: 'edge-seoul' }),
+      vehicleStatusFixture({ vehicleId: 'VH-0002', assignedEdgeId: 'edge-gone' }),
+    ]);
+
+    const [seoul, gone] = bodyRows().map((row) =>
+      within(row).getAllByRole('cell')[5]?.querySelector('[data-edge-color]'),
+    );
+    expect(seoul).toHaveAttribute('data-edge-color', 'edge-1');
+    expect(gone).toBeNull();
   });
 
   it('값이 없는 칸은 — 로, 결과가 없으면 결과 없음으로 보여 준다', () => {

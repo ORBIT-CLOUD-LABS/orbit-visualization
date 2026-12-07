@@ -7,8 +7,6 @@ import { CdnEdgeLayer } from './CdnEdgeLayer';
 
 vi.mock('react-leaflet', () => import('@/test/reactLeafletMock'));
 
-const PATH_STYLES = { healthy: {}, unhealthy: {} };
-
 describe('CdnEdgeLayer', () => {
   it('Edge 마다 이름 라벨을 그리고 장애면 라벨에 알린다', () => {
     render(
@@ -17,7 +15,6 @@ describe('CdnEdgeLayer', () => {
           cdnEdgeStatusFixture(),
           cdnEdgeStatusFixture({ edgeId: 'edge-busan', name: '부산', healthy: false }),
         ]}
-        pathStyles={PATH_STYLES}
       />,
     );
 
@@ -29,7 +26,6 @@ describe('CdnEdgeLayer', () => {
     render(
       <CdnEdgeLayer
         edges={[cdnEdgeStatusFixture({ assignedVehicles: 64 })]}
-        pathStyles={PATH_STYLES}
         renderPopup={(edge) => <p>배정 차량 {edge.assignedVehicles}대</p>}
       />,
     );

@@ -1,5 +1,4 @@
 import type { LatLng } from '@/shared/map/latLng';
-import { vehicleMarkerTone, type VehicleMarkerTone } from '@/shared/map/vehicleMarkerTone';
 import type { UpdateResult } from '@/shared/vehicle/updateResult';
 
 import type { VehicleStatus } from '../api/vehicleStatusSchema';
@@ -8,7 +7,6 @@ export type VehicleMarker = {
   vehicleId: string;
   position: LatLng;
   result: UpdateResult | null;
-  tone: VehicleMarkerTone;
   /** 위치를 보낸 시각 */
   locatedAt: string;
   assignedEdgeId: string | null;
@@ -55,7 +53,6 @@ function toVehicleMarker(vehicle: VehicleStatus, cache: VehicleMarkerCache): Veh
       cache,
     ),
     result: vehicle.lastResult,
-    tone: vehicleMarkerTone(vehicle.lastResult),
     locatedAt: vehicle.location.updatedAt,
     assignedEdgeId: vehicle.assignedEdgeId,
     downloadedEdgeId: vehicle.downloadedEdgeId,

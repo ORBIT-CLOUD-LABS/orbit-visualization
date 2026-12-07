@@ -48,6 +48,14 @@
   --color-info-soft: #cffafe;
   --color-neutral: #64748b;
 
+  /* Edge 구분색. 지도의 Edge 와 그 Edge 에 배정된 차량을 같은 색으로 칠한다. 상태색과 겹치지 않게 고른다 */
+  --color-edge-1: #2563eb;
+  --color-edge-2: #7c3aed;
+  --color-edge-3: #ea580c;
+  --color-edge-4: #0891b2;
+  --color-edge-5: #db2777;
+  --color-edge-6: #854d0e;
+
   /* 모서리 */
   --radius-*: initial;
   --radius-xs: 4px;

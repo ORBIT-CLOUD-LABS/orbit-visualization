@@ -1,10 +1,14 @@
 import { useCallback, useMemo } from 'react';
-import { CircleMarker, Polyline } from 'react-leaflet';
+import { CircleMarker } from 'react-leaflet';
 
 import type { CdnEdgeStatus } from '@/shared/cdnEdge/cdnEdgeSchema';
+import { edgeColorsById } from '@/shared/cdnEdge/edgeColor';
+import { cn } from '@/shared/lib/cn';
 import { BaseMap } from '@/shared/map/BaseMap';
 import { CdnEdgeLayer } from '@/shared/map/CdnEdgeLayer';
 import { computeMapBounds } from '@/shared/map/computeMapBounds';
+import { vehicleMarkerStyle } from '@/shared/map/createMapPathStyles';
+import { edgeLegendItems } from '@/shared/map/edgeLegendItems';
 import { FitBoundsOnce } from '@/shared/map/FitBoundsOnce';
 import type { LatLng } from '@/shared/map/latLng';
 import { MapEmptyNotice } from '@/shared/map/MapEmptyNotice';
@@ -15,19 +19,22 @@ import { MarkerClusterLayer } from '@/shared/map/MarkerClusterLayer';
 import { useMapPathStyles } from '@/shared/map/useMapPathStyles';
 import { TONE_CLASS } from '@/shared/ui/toneClass';
 
-import { useUnclusteredVehicles } from '../hooks/useUnclusteredVehicles';
-import { buildEdgeLinks } from '../lib/buildEdgeLinks';
 import type { VehicleMarker } from '../lib/toVehicleMarkers';
 
 import { VehicleMarkerPopup } from './VehicleMarkerPopup';
 
-const LEGEND_ITEMS: readonly MapLegendItem[] = [
-  { label: 'Edge', shape: 'dot', colorClass: 'bg-primary' },
-  { label: '차량(정상)', shape: 'dot', colorClass: TONE_CLASS.success.dot },
-  { label: '차량(실패)', shape: 'dot', colorClass: TONE_CLASS.danger.dot },
-  { label: '차량(결과 없음)', shape: 'dot', colorClass: TONE_CLASS.neutral.dot },
-  { label: '배정 Edge', shape: 'line', colorClass: 'border-primary' },
-  { label: '재배정', shape: 'line', colorClass: 'border-dashed border-warning' },
+// Edge 별 항목 뒤에 붙인다. 지도 마커와 같은 색·테두리로 그린다 (createMapPathStyles)
+const VEHICLE_LEGEND_ITEMS: readonly MapLegendItem[] = [
+  {
+    id: 'vehicle-unassigned',
+    label: '미배정 차량',
+    swatches: [{ shape: 'dot', colorClass: TONE_CLASS.neutral.dot }],
+  },
+  {
+    id: 'vehicle-failed',
+    label: '업데이트 실패',
+    swatches: [{ shape: 'dot', colorClass: cn(TONE_CLASS.neutral.dot, 'ring-2 ring-danger') }],
+  },
 ];
 
 function formatClusterLabel(count: number) {
@@ -44,17 +51,10 @@ type VehicleMapProps = {
 /** 차량 마지막 위치와 Edge 대표 좌표를 그리는 Leaflet 지도 */
 export function VehicleMap({ markers, edges, isReadyToFit }: VehicleMapProps) {
   const styles = useMapPathStyles();
-  const { unclusteredIds, trackMarker, onUnclusteredChange } = useUnclusteredVehicles();
-  // 묶음 안에 숨은 차량의 선은 끝점 마커가 보이지 않아 긋지 않는다
-  const links = useMemo(
-    () =>
-      buildEdgeLinks(
-        unclusteredIds === null
-          ? markers
-          : markers.filter((marker) => unclusteredIds.has(marker.vehicleId)),
-        edges,
-      ),
-    [markers, edges, unclusteredIds],
+  const edgeColors = useMemo(() => edgeColorsById(edges), [edges]);
+  const legendItems = useMemo(
+    () => [...edgeLegendItems(edges, { withVehicle: true }), ...VEHICLE_LEGEND_ITEMS],
+    [edges],
   );
   const getBounds = useCallback(
     () =>
@@ -72,42 +72,33 @@ export function VehicleMap({ markers, edges, isReadyToFit }: VehicleMapProps) {
       overlay={
         <>
           {markers.length === 0 && <MapEmptyNotice>위치를 보낸 차량이 없습니다</MapEmptyNotice>}
-          <MapLegend items={LEGEND_ITEMS} className="absolute bottom-3 left-3 z-1000" />
+          <MapLegend items={legendItems} className="absolute bottom-3 left-3 z-1000" />
         </>
       }
     >
       <FitBoundsOnce getBounds={isReadyToFit ? getBounds : null} />
-      <MapPane layer="links">
-        {links.map((link) => (
-          <Polyline
-            key={link.id}
-            positions={link.positions}
-            pathOptions={styles.link[link.kind]}
-            interactive={false}
-          />
-        ))}
-      </MapPane>
       <MapPane layer="vehicles">
-        <MarkerClusterLayer
-          clusterLabel={formatClusterLabel}
-          onUnclusteredChange={onUnclusteredChange}
-        >
+        <MarkerClusterLayer clusterLabel={formatClusterLabel}>
           {markers.map((marker) => (
             <CircleMarker
               key={marker.vehicleId}
-              ref={trackMarker(marker.vehicleId)}
               center={marker.position}
               radius={4}
-              pathOptions={styles.vehicle[marker.tone]}
+              pathOptions={vehicleMarkerStyle(
+                styles,
+                edgeColors,
+                marker.assignedEdgeId,
+                marker.result,
+              )}
             >
               <MapPopup>
-                <VehicleMarkerPopup marker={marker} />
+                <VehicleMarkerPopup marker={marker} edgeColors={edgeColors} />
               </MapPopup>
             </CircleMarker>
           ))}
         </MarkerClusterLayer>
       </MapPane>
-      <CdnEdgeLayer edges={edges} pathStyles={styles.edge} />
+      <CdnEdgeLayer edges={edges} />
     </BaseMap>
   );
 }

@@ -85,6 +85,31 @@ describe('VehicleMapCard', () => {
     ).toBeInTheDocument();
   });
 
+  it('차량 팝업에 배정 Edge 와 실제로 파일을 받은 Edge 를 보여 준다', () => {
+    render(
+      card({
+        vehicleState: {
+          status: 'success',
+          data: [
+            vehicleStatusFixture({
+              vehicleId: 'VH-0001',
+              location: { latitude: 35.1, longitude: 129, updatedAt: LOCATED_AT },
+              assignedEdgeId: 'edge-seoul',
+              downloadedEdgeId: 'edge-daejeon',
+            }),
+          ],
+        },
+      }),
+    );
+
+    const assigned = screen.getByText('edge-seoul');
+    expect(assigned.querySelector('[data-edge-color]')).toHaveAttribute(
+      'data-edge-color',
+      'edge-1',
+    );
+    expect(screen.getByText('edge-daejeon')).toBeInTheDocument();
+  });
+
   it('Edge 는 이름 라벨로 그리고 장애면 라벨에 알린다', () => {
     render(
       card({
@@ -96,8 +121,12 @@ describe('VehicleMapCard', () => {
       }),
     );
 
-    expect(screen.getByText('서울')).toBeInTheDocument();
-    expect(screen.getByText('부산 (장애)')).toBeInTheDocument();
+    // 범례에도 Edge 이름이 있으므로 범례 밖의 지도 라벨을 찾는다
+    const legend = screen.getByRole('list', { name: '지도 범례' });
+    const labels = (name: string) =>
+      screen.queryAllByText(name).filter((element) => !legend.contains(element));
+    expect(labels('서울')).toHaveLength(1);
+    expect(labels('부산 (장애)')).toHaveLength(1);
   });
 
   it('차량과 Edge 를 다 받으면 모든 마커가 보이게 한 번만 범위를 맞춘다', () => {
@@ -156,15 +185,20 @@ describe('VehicleMapCard', () => {
     expect(screen.getByText('위치를 보낸 차량이 없습니다')).toBeInTheDocument();
   });
 
-  it('결과별 색과 선 모양 범례를 보여 준다', () => {
-    render(card({ vehicleState: { status: 'success', data: [] } }));
+  it('Edge 별 구분색과 미배정·실패 차량 범례를 보여 준다', () => {
+    render(
+      card({
+        vehicleState: { status: 'success', data: [] },
+        edges: [SEOUL_EDGE, cdnEdgeStatusFixture({ edgeId: 'edge-busan', name: '부산' })],
+      }),
+    );
 
     const legend = screen.getByRole('list', { name: '지도 범례' });
     expect(
       within(legend)
         .getAllByRole('listitem')
         .map((item) => item.textContent),
-    ).toEqual(['Edge', '차량(정상)', '차량(실패)', '차량(결과 없음)', '배정 Edge', '재배정']);
+    ).toEqual(['서울', '부산', '미배정 차량', '업데이트 실패']);
   });
 
   it('타일을 불러오지 못하면 지도 영역에 오류를 보여 준다', () => {

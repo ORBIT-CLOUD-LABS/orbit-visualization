@@ -59,15 +59,15 @@ describe('EdgeMapCard', () => {
     expect(mockLeafletMap.fitBounds).toHaveBeenCalledOnce();
   });
 
-  it('정상·장애 색 범례를 보여 준다', () => {
-    render(card([SEOUL]));
+  it('Edge 별 구분색과 장애 라벨 범례를 보여 준다', () => {
+    render(card([SEOUL, BUSAN]));
 
     const legend = screen.getByRole('list', { name: '지도 범례' });
     expect(
       within(legend)
         .getAllByRole('listitem')
         .map((item) => item.textContent),
-    ).toEqual(['Edge(정상)', 'Edge(장애)']);
+    ).toEqual(['서울', '부산', '이름 (장애)장애 Edge']);
   });
 
   it('Edge 가 없으면 지도 위에 안내하고, 생기면 그때 범위를 맞춘다', () => {
