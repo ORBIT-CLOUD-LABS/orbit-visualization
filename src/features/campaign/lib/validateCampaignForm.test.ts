@@ -46,6 +46,16 @@ describe('validateCampaignForm', () => {
     });
   });
 
+  it('입력한 일시를 브라우저 시간대로 읽어 UTC 로 보낸다', () => {
+    vi.stubEnv('TZ', 'Asia/Seoul');
+    const result = validateCampaignForm(valid);
+
+    expect(result.success && result.input).toMatchObject({
+      startAt: '2026-10-27T15:00:00.000Z',
+      endAt: '2026-11-27T15:00:00.000Z',
+    });
+  });
+
   it('필수값이 비면 칸마다 알려 준다', () => {
     expect(errorsOf({ name: ' ', artifact: null, startAt: '', endAt: '' })).toMatchObject({
       name: '캠페인 이름을 입력하세요',
