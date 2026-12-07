@@ -315,9 +315,15 @@ describe('CampaignDetailPage', () => {
 
     const card = await screen.findByRole('region', { name: 'Edge별 다운로드' });
     const rows = await within(card).findAllByRole('row');
-    expect(rows).toHaveLength(3);
-    expect(rows[1]).toHaveTextContent(/edge-seoul\s*서울\s*정상\s*40\s*2\s*64/);
-    expect(rows[2]).toHaveTextContent(/edge-busan\s*부산\s*장애\s*0\s*0\s*22/);
+    const cellTexts = rows.slice(1).map((row) =>
+      within(row)
+        .getAllByRole('cell')
+        .map((cell) => cell.textContent),
+    );
+    expect(cellTexts).toEqual([
+      ['edge-seoul', '서울', '정상', '40', '2', '64'],
+      ['edge-busan', '부산', '장애', '0', '0', '22'],
+    ]);
   });
 
   it('Edge 가 없으면 Edge별 다운로드에 빈 상태를 보여 준다', async () => {
