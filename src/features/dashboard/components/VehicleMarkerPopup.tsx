@@ -22,7 +22,8 @@ export function VehicleMarkerPopup({ marker }: VehicleMarkerPopupProps) {
       >
         {marker.vehicleId}
       </Link>
-      <dl className="grid grid-cols-2 items-center gap-x-3 gap-y-1">
+      {/* Leaflet 은 내용 폭을 재서 팝업 폭을 정한다. grid-cols-2(minmax(0, 1fr)) 는 그 폭에 들어가지 않아 열을 내용 폭(auto)으로 둔다 */}
+      <dl className="grid grid-cols-[auto_auto] items-center gap-x-3 gap-y-1 whitespace-nowrap">
         <dt className="text-fg-muted">최근 결과</dt>
         <dd>
           <VehicleResultBadge result={marker.result} />
