@@ -30,8 +30,6 @@ import { TagInput } from './TagInput';
 type FormState = Omit<CampaignFormValues, 'artifact'> & { artifactId: number | null };
 type FormField = keyof FormState;
 
-const UTC_HELP = 'UTC 기준';
-
 // 칸을 고치면 그 칸과 함께 맞지 않게 된 오류를 지운다
 function rolloutErrorKeysOf(field: RolloutFormField): (keyof RolloutFormErrors)[] {
   switch (field) {
@@ -263,7 +261,6 @@ export function CampaignRegisterForm({
           required
           value={values.startAt}
           onChange={(event) => change('startAt', event.target.value)}
-          help={UTC_HELP}
           error={errors.startAt}
           disabled={isSubmitting}
         />
@@ -273,7 +270,6 @@ export function CampaignRegisterForm({
           required
           value={values.endAt}
           onChange={(event) => change('endAt', event.target.value)}
-          help={UTC_HELP}
           error={errors.endAt}
           disabled={isSubmitting}
         />

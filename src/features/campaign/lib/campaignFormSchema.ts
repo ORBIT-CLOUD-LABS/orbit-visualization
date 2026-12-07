@@ -9,13 +9,14 @@ const VERSION_PATTERN = /^\d{1,9}(\.\d{1,9})*$/;
 // <input type="datetime-local"> 값. 초는 받지 않는다
 const DATE_TIME_PATTERN = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/;
 
-/** datetime-local 값을 UTC 시각으로 읽는다. 화면은 UTC 로 입력받는다 */
-function utcDateTimeToIso(value: string): string {
-  return new Date(`${value}:00Z`).toISOString();
+/** datetime-local 값을 브라우저 시간대의 시각으로 읽어 서버가 받는 UTC ISO 로 바꾼다 */
+function localDateTimeToIso(value: string): string {
+  // 오프셋 없는 날짜·시각 문자열은 브라우저 시간대로 읽힌다
+  return new Date(value).toISOString();
 }
 
 function isValidDateTime(value: string): boolean {
-  return DATE_TIME_PATTERN.test(value) && !Number.isNaN(Date.parse(`${value}:00Z`));
+  return DATE_TIME_PATTERN.test(value) && !Number.isNaN(Date.parse(value));
 }
 
 const versionBoundSchema = z
@@ -36,7 +37,7 @@ function dateTimeSchema(emptyMessage: string) {
     .string()
     .min(1, emptyMessage)
     .refine(isValidDateTime, '날짜와 시각을 모두 입력하세요')
-    .transform(utcDateTimeToIso);
+    .transform(localDateTimeToIso);
 }
 
 /**
