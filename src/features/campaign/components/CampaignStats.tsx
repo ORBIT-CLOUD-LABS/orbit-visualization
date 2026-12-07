@@ -1,6 +1,7 @@
+import { CAMPAIGN_STATUSES } from '@/shared/campaign/campaignStatus';
 import { StatCard } from '@/shared/ui/StatCard';
 
-import { CAMPAIGN_STATUSES, type CampaignSummary } from '../api/campaignSchemas';
+import type { CampaignSummary } from '../api/campaignSchemas';
 
 type CampaignStatsProps = {
   campaigns: readonly CampaignSummary[];

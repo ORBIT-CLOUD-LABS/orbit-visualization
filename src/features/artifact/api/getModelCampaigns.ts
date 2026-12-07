@@ -2,6 +2,7 @@ import { z } from 'zod';
 
 import { httpClient } from '@/shared/api/httpClient';
 import { parseApiResponse } from '@/shared/api/parseApiResponse';
+import { campaignStatusSchema } from '@/shared/campaign/campaignStatus';
 
 // 파일 상세에 필요한 캠페인 필드만 검증한다. 캠페인 기능을 가져오지 않으려고 따로 둔다
 const campaignSchema = z.object({
@@ -9,7 +10,7 @@ const campaignSchema = z.object({
   name: z.string(),
   model: z.string(),
   targetVersion: z.string(),
-  status: z.enum(['ACTIVE', 'PAUSED', 'INACTIVE']),
+  status: campaignStatusSchema,
   startAt: z.iso.datetime(),
   endAt: z.iso.datetime(),
   createdAt: z.iso.datetime(),
