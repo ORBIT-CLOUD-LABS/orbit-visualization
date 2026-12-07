@@ -34,6 +34,12 @@ export const THEME_COLORS = [
   'info',
   'info-soft',
   'neutral',
+  'edge-1',
+  'edge-2',
+  'edge-3',
+  'edge-4',
+  'edge-5',
+  'edge-6',
 ] as const;
 
 export const THEME_TEXT_SIZES = [
