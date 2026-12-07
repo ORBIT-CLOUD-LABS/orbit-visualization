@@ -8,10 +8,20 @@ const MAP_PANES = {
   edges: { name: 'orbit-edges', zIndex: 430 },
 } as const;
 
+type MapLayer = keyof typeof MAP_PANES;
+
 type MapPaneProps = {
-  layer: keyof typeof MAP_PANES;
+  layer: MapLayer;
   children: ReactNode;
 };
+
+/**
+ * layer 의 pane 이름. react-leaflet 의 Marker 는 감싼 Pane 을 따르지 않으므로 pane 옵션으로 직접 넘긴다.
+ * 이 이름의 pane 은 같은 layer 의 MapPane 이 만든다
+ */
+export function mapPaneName(layer: MapLayer): string {
+  return MAP_PANES[layer].name;
+}
 
 /** 지도 레이어 순서를 정하는 pane. 같은 layer 의 도형은 늘 같은 높이에 그린다 */
 export function MapPane({ layer, children }: MapPaneProps) {

@@ -65,7 +65,7 @@ export function VehicleMiniMap({
           interactive={false}
         />
       </MapPane>
-      <CdnEdgeLayer edges={edges} pathStyles={styles.edge} />
+      <CdnEdgeLayer edges={edges} />
     </BaseMap>
   );
 }

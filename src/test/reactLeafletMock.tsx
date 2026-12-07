@@ -29,6 +29,10 @@ export function CircleMarker({ children }: ChildrenProps) {
   return <>{children}</>;
 }
 
+export function Marker({ children }: ChildrenProps) {
+  return <>{children}</>;
+}
+
 export function Popup({ children }: ChildrenProps) {
   return <div>{children}</div>;
 }
