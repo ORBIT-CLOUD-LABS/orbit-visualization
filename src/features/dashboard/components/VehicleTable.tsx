@@ -1,5 +1,7 @@
 import { Link } from 'react-router';
 
+import type { EdgeColor } from '@/shared/cdnEdge/edgeColor';
+import { EdgeIdWithColor } from '@/shared/cdnEdge/EdgeIdWithColor';
 import { routePaths } from '@/shared/config/routes';
 import { formatClockTime } from '@/shared/lib/formatClockTime';
 import { EMPTY_VALUE } from '@/shared/ui/emptyValue';
@@ -21,6 +23,8 @@ const COLUMNS = [
 
 type VehicleTableProps = {
   vehicles: readonly VehicleStatus[];
+  /** 배정 Edge 칸에 붙일 Edge 구분색 */
+  edgeColors: ReadonlyMap<string, EdgeColor>;
   /** 표 이름을 주는 제목 요소의 id */
   labelledBy: string;
 };
@@ -29,7 +33,7 @@ function orEmpty(value: string | number | null): string | number {
   return value ?? EMPTY_VALUE;
 }
 
-export function VehicleTable({ vehicles, labelledBy }: VehicleTableProps) {
+export function VehicleTable({ vehicles, edgeColors, labelledBy }: VehicleTableProps) {
   return (
     <div className="overflow-x-auto rounded-lg border border-line">
       <table aria-labelledby={labelledBy} className="w-full text-left text-sm whitespace-nowrap">
@@ -60,7 +64,16 @@ export function VehicleTable({ vehicles, labelledBy }: VehicleTableProps) {
                 <VehicleResultBadge result={vehicle.lastResult} />
               </td>
               <td className="px-4 py-3 font-mono">{orEmpty(vehicle.failureReason)}</td>
-              <td className="px-4 py-3 font-mono">{orEmpty(vehicle.assignedEdgeId)}</td>
+              <td className="px-4 py-3 font-mono">
+                {vehicle.assignedEdgeId === null ? (
+                  EMPTY_VALUE
+                ) : (
+                  <EdgeIdWithColor
+                    edgeId={vehicle.assignedEdgeId}
+                    color={edgeColors.get(vehicle.assignedEdgeId)}
+                  />
+                )}
+              </td>
               <td className="px-4 py-3 font-mono">{orEmpty(vehicle.downloadedEdgeId)}</td>
               <td className="px-4 py-3 font-mono">
                 {orEmpty(formatClockTime(vehicle.lastSeenAt))}
