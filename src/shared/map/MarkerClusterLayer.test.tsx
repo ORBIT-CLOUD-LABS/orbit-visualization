@@ -13,12 +13,14 @@ const NEARBY: readonly TestMarker[] = [
   { center: [37.5001, 127.0001], fillColor: '#7c3aed' },
 ];
 
+const ICON_OPTIONS = { clusterLabel: (count: number) => `차량 ${count}대` };
+
 function layerTree(ref: Ref<MarkerClusterGroup>, markers: readonly TestMarker[]) {
   return (
     // 실제 지도는 TileLayer 가 maxZoom 을 정한다. 묶음 계산에 필요해 여기서는 직접 준다
     <MapContainer center={[37.5, 127]} zoom={10} maxZoom={18}>
       <Pane name="orbit-vehicles">
-        <MarkerClusterLayer ref={ref} clusterLabel={(count) => `차량 ${count}대`}>
+        <MarkerClusterLayer ref={ref} clusterLabel={ICON_OPTIONS.clusterLabel}>
           {markers.map(({ center, fillColor }) => (
             <CircleMarker
               key={center.join(',')}
@@ -38,8 +40,6 @@ function renderLayer(markers: readonly TestMarker[]) {
   const view = render(layerTree(ref, markers));
   return { ref, rerender: (next: readonly TestMarker[]) => view.rerender(layerTree(ref, next)) };
 }
-
-const ICON_OPTIONS = { clusterLabel: (count: number) => `차량 ${count}대` };
 
 describe('MarkerClusterLayer', () => {
   afterEach(() => {

@@ -15,13 +15,12 @@ export function createBatchedLayerContainer(group: MarkerClusterGroup): LayerCon
   // 레이어마다 마지막 요청만 남긴다. StrictMode 처럼 넣고 빼고 다시 넣어도 한 번만 넣는다
   const pending = new Map<Layer, 'add' | 'remove'>();
 
+  // 이미 든 레이어를 다시 넣거나 없는 레이어를 빼는 요청은 addLayers·removeLayers 가 스스로 건너뛴다
   function flush() {
     const toRemove: Layer[] = [];
     const toAdd: Layer[] = [];
     for (const [layer, action] of pending) {
-      const hasLayer = group.hasLayer(layer);
-      if (action === 'remove' && hasLayer) toRemove.push(layer);
-      if (action === 'add' && !hasLayer) toAdd.push(layer);
+      (action === 'add' ? toAdd : toRemove).push(layer);
     }
     pending.clear();
     if (toRemove.length > 0) group.removeLayers(toRemove);

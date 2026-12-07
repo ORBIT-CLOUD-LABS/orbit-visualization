@@ -5,13 +5,7 @@ import {
   type LayerProps,
   type LeafletContextInterface,
 } from '@react-leaflet/core';
-import {
-  CircleMarker,
-  divIcon,
-  MarkerClusterGroup,
-  type Layer,
-  type MarkerCluster,
-} from 'leaflet';
+import { CircleMarker, divIcon, MarkerClusterGroup, type Layer, type MarkerCluster } from 'leaflet';
 // leaflet 이 만든 전역 L 에 MarkerClusterGroup 을 붙인다. leaflet import 뒤에 둔다
 import 'leaflet.markercluster';
 // 묶음이 갈라지고 합쳐질 때의 이동 애니메이션. 기본 색 테마(MarkerCluster.Default.css)는 쓰지 않는다
@@ -99,10 +93,15 @@ export function createClusterIcon(
   });
 }
 
-function createClusterGroup(props: MarkerClusterLayerProps, context: LeafletContextInterface) {
+function createClusterGroup(
+  { clusterLabel, trailingColor }: MarkerClusterLayerProps,
+  context: LeafletContextInterface,
+) {
+  // props 전체(children 의 차량 요소 수천 개)를 붙잡지 않도록 아이콘에 쓰는 값만 꺼내 둔다
+  const iconOptions = { clusterLabel, trailingColor };
   const group = new MarkerClusterGroup({
     iconCreateFunction: (cluster: MarkerCluster) =>
-      createClusterIcon(cluster.getChildCount(), readClusterColors(cluster), props),
+      createClusterIcon(cluster.getChildCount(), readClusterColors(cluster), iconOptions),
     maxClusterRadius: clusterRadius,
     // 묶음에 마우스를 올렸을 때 그리는 범위 다각형은 차량 마커를 가려 헷갈리므로 끈다
     showCoverageOnHover: false,

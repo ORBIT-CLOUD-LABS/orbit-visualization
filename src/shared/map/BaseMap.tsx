@@ -38,7 +38,7 @@ export function BaseMap({
   tileErrorMessage,
   overlay,
   className,
-  preferCanvas = false,
+  preferCanvas,
 }: BaseMapProps) {
   const [hasTileError, setHasTileError] = useState(false);
   // 타일이 한 장이라도 뜬 뒤의 실패(일부 확대 단계에 타일이 없는 경우 등)는 지도를 쓸 수 있으므로 알리지 않는다

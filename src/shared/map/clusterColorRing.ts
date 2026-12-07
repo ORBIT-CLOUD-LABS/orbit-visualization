@@ -1,5 +1,5 @@
 /** 묶음 고리의 한 칸. 같은 채움색 마커의 대수 */
-export type ClusterRingSegment = {
+type ClusterRingSegment = {
   color: string;
   count: number;
 };
