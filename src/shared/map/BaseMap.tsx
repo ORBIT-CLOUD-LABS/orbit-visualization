@@ -25,10 +25,21 @@ type BaseMapProps = {
   overlay?: ReactNode;
   /** 바깥 상자 크기 */
   className?: string;
+  /**
+   * 도형(CircleMarker 등)을 SVG 대신 Canvas 에 그린다. 도형이 수천 개일 때 켠다.
+   * 지도를 만들 때만 읽으므로 처음 값만 쓴다
+   */
+  preferCanvas?: boolean;
 };
 
 /** 타일·출처 표기·크기 변경 추적·타일 오류 안내를 갖춘 Leaflet 지도 틀 */
-export function BaseMap({ children, tileErrorMessage, overlay, className }: BaseMapProps) {
+export function BaseMap({
+  children,
+  tileErrorMessage,
+  overlay,
+  className,
+  preferCanvas = false,
+}: BaseMapProps) {
   const [hasTileError, setHasTileError] = useState(false);
   // 타일이 한 장이라도 뜬 뒤의 실패(일부 확대 단계에 타일이 없는 경우 등)는 지도를 쓸 수 있으므로 알리지 않는다
   const hasLoadedTileRef = useRef(false);
@@ -53,6 +64,7 @@ export function BaseMap({ children, tileErrorMessage, overlay, className }: Base
         center={WORLD_CENTER}
         zoom={WORLD_ZOOM}
         worldCopyJump
+        preferCanvas={preferCanvas}
         className="absolute inset-0 bg-map!"
       >
         <TileLayer
