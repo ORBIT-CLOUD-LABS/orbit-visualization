@@ -3,12 +3,12 @@ import { Link } from 'react-router';
 
 import { CampaignStatusBadge } from '@/shared/campaign/CampaignStatusBadge';
 import { routePaths } from '@/shared/config/routes';
+import { formatDateTime } from '@/shared/lib/formatDateTime';
 import { buttonClassName } from '@/shared/ui/buttonClassName';
 import { KeyValue } from '@/shared/ui/KeyValue';
 
 import type { CampaignDetail } from '../api/campaignSchemas';
 import { formatTargetList, formatVersionRange } from '../lib/formatTarget';
-import { formatUtcDateTime } from '../lib/formatUtc';
 import { RolloutPolicySummary } from './RolloutPolicySummary';
 
 type CampaignInfoCardProps = {
@@ -53,9 +53,9 @@ export function CampaignInfoCard({ campaign, action }: CampaignInfoCardProps) {
           {formatVersionRange(target.currentVersionMin, target.currentVersionMax)}
         </KeyValue>
         <KeyValue label="적용 기간">
-          {formatUtcDateTime(campaign.startAt)} ~ {formatUtcDateTime(campaign.endAt)} (UTC)
+          {formatDateTime(campaign.startAt)} ~ {formatDateTime(campaign.endAt)}
         </KeyValue>
-        <KeyValue label="등록 일시">{formatUtcDateTime(campaign.createdAt)}</KeyValue>
+        <KeyValue label="등록 일시">{formatDateTime(campaign.createdAt)}</KeyValue>
       </dl>
       <RolloutPolicySummary rollout={campaign.rollout} />
     </section>

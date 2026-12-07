@@ -6,6 +6,7 @@ import { describe, expect, it } from 'vitest';
 import { failure, success } from '@/mocks/apiEnvelope';
 import { campaignFixtures } from '@/mocks/campaignHandlers';
 import { server } from '@/mocks/server';
+import { formatDate } from '@/shared/lib/formatDateTime';
 
 import { renderCampaignRoute } from '../test/renderCampaignRoute';
 import { CampaignListPage } from './CampaignListPage';
@@ -36,8 +37,10 @@ describe('CampaignListPage', () => {
     expect(rows).toHaveLength(campaignFixtures.length + 1);
     expect(rows[1]).toHaveTextContent('MODEL-A 1.1.0 배포');
     expect(rows[1]).toHaveTextContent('ACTIVE');
-    expect(rows[1]).toHaveTextContent('2026-10-28 ~ 2026-11-28');
-    expect(rows[1]).toHaveTextContent('2026-10-27');
+    expect(rows[1]).toHaveTextContent(
+      `${formatDate('2026-10-28T00:00:00Z')} ~ ${formatDate('2026-11-28T00:00:00Z')}`,
+    );
+    expect(rows[1]).toHaveTextContent(formatDate('2026-10-27T09:00:00Z'));
     expect(screen.getByText('전체 캠페인').nextElementSibling).toHaveTextContent('3');
     for (const status of ['ACTIVE', 'PAUSED', 'INACTIVE']) {
       expect(screen.getByText(status, { selector: 'p' }).nextElementSibling).toHaveTextContent('1');
