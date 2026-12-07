@@ -18,6 +18,7 @@ import 'leaflet.markercluster';
 import 'leaflet.markercluster/dist/MarkerCluster.css';
 import type { PropsWithChildren } from 'react';
 
+import { createBatchedLayerContainer } from './batchedLayerContainer';
 import { clusterRingGradient, countClusterColors } from './clusterColorRing';
 import { clusterRadius } from './clusterRadius';
 
@@ -97,9 +98,14 @@ function createClusterGroup(props: MarkerClusterLayerProps, context: LeafletCont
     maxClusterRadius: clusterRadius,
     // 묶음에 마우스를 올렸을 때 그리는 범위 다각형은 차량 마커를 가려 헷갈리므로 끈다
     showCoverageOnHover: false,
+    // 수천 대를 한 번에 넣을 때 화면이 멈추지 않도록 나눠 넣는다. 한 번에 넣는 일은 아래 container 가 맡는다
+    chunkedLoading: true,
   });
-  // 자식 마커가 지도 대신 이 묶음 레이어에 들어가도록 context 의 layerContainer 를 바꾼다
-  return createElementObject(group, extendContext(context, { layerContainer: group }));
+  // 자식 마커가 지도 대신 이 묶음 레이어에 모아 들어가도록 context 의 layerContainer 를 바꾼다
+  return createElementObject(
+    group,
+    extendContext(context, { layerContainer: createBatchedLayerContainer(group) }),
+  );
 }
 
 function updateClusterGroup(

@@ -1,4 +1,4 @@
-import { render } from '@testing-library/react';
+import { render, waitFor } from '@testing-library/react';
 import type { MarkerClusterGroup } from 'leaflet';
 import { createRef, type Ref } from 'react';
 import { CircleMarker, MapContainer, Pane } from 'react-leaflet';
@@ -42,10 +42,11 @@ function renderLayer(markers: readonly TestMarker[]) {
 const ICON_OPTIONS = { clusterLabel: (count: number) => `차량 ${count}대` };
 
 describe('MarkerClusterLayer', () => {
-  it('자식 마커를 지도 대신 묶음 레이어에 넣는다', () => {
+  it('자식 마커를 지도 대신 묶음 레이어에 넣는다', async () => {
     const { ref } = renderLayer(NEARBY);
 
-    expect(ref.current?.getLayers()).toHaveLength(2);
+    // 자식 마커는 모았다가 한 번에 넣으므로 렌더 직후가 아니라 다음 microtask 에 들어간다
+    await waitFor(() => expect(ref.current?.getLayers()).toHaveLength(2));
   });
 
   it('자식 마커가 바뀌면 묶음 아이콘을 다시 그린다', () => {
