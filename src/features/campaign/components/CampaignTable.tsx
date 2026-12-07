@@ -1,5 +1,6 @@
 import { Link } from 'react-router';
 
+import { CampaignStatusBadge } from '@/shared/campaign/CampaignStatusBadge';
 import { routePaths } from '@/shared/config/routes';
 import { buttonClassName } from '@/shared/ui/buttonClassName';
 import {
@@ -10,7 +11,6 @@ import {
 
 import type { CampaignSummary } from '../api/campaignSchemas';
 import { formatUtcDate } from '../lib/formatUtc';
-import { CampaignStatusBadge } from './CampaignStatusBadge';
 
 const COLUMNS = ['ID', '이름', '차종', '목표 버전', '상태', '적용 기간', '등록일'] as const;
 

@@ -1,5 +1,6 @@
-import type { CampaignStatus } from '@/shared/campaign/campaignStatus';
 import { Badge, type BadgeTone } from '@/shared/ui/Badge';
+
+import type { CampaignStatus } from './campaignStatus';
 
 const STATUS_TONE: Record<CampaignStatus, BadgeTone> = {
   ACTIVE: 'info',

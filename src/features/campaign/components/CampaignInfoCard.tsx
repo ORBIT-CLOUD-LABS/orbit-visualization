@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { Link } from 'react-router';
 
+import { CampaignStatusBadge } from '@/shared/campaign/CampaignStatusBadge';
 import { routePaths } from '@/shared/config/routes';
 import { buttonClassName } from '@/shared/ui/buttonClassName';
 import { KeyValue } from '@/shared/ui/KeyValue';
@@ -8,7 +9,6 @@ import { KeyValue } from '@/shared/ui/KeyValue';
 import type { CampaignDetail } from '../api/campaignSchemas';
 import { formatTargetList, formatVersionRange } from '../lib/formatTarget';
 import { formatUtcDateTime } from '../lib/formatUtc';
-import { CampaignStatusBadge } from './CampaignStatusBadge';
 import { RolloutPolicySummary } from './RolloutPolicySummary';
 
 type CampaignInfoCardProps = {
