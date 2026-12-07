@@ -3,14 +3,12 @@ import { cn } from '@/shared/lib/cn';
 const SHAPE_CLASS = {
   /** 마커 */
   dot: 'size-2 rounded-full',
-  /** 선 */
-  line: 'w-3 border-t-2',
 } as const;
 
 export type MapLegendItem = {
   label: string;
   shape: keyof typeof SHAPE_CLASS;
-  /** 색·선 모양 클래스. 점은 bg-*, 선은 border-* */
+  /** 색 클래스 (bg-*) */
   colorClass: string;
 };
 
@@ -19,7 +17,7 @@ type MapLegendProps = {
   className?: string;
 };
 
-/** 지도 마커 색과 선 모양 범례 */
+/** 지도 마커 색 범례 */
 export function MapLegend({ items, className }: MapLegendProps) {
   return (
     <ul

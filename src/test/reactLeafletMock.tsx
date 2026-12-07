@@ -46,7 +46,3 @@ export function TileLayer({ eventHandlers }: TileLayerProps) {
   mockTileLayer.eventHandlers = eventHandlers;
   return null;
 }
-
-export function Polyline() {
-  return null;
-}
