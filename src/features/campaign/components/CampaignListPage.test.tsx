@@ -74,6 +74,18 @@ describe('CampaignListPage', () => {
     expect(within(screen.getByRole('table')).getAllByRole('row')).toHaveLength(4);
   });
 
+  it('일시 중지 상태로 거를 수 있다', async () => {
+    const user = userEvent.setup();
+    renderPage();
+
+    await user.selectOptions(await screen.findByRole('combobox', { name: '상태' }), 'PAUSED');
+
+    const rows = within(screen.getByRole('table')).getAllByRole('row');
+    expect(rows).toHaveLength(2);
+    expect(rows[1]).toHaveTextContent('MODEL-A 1.0.9 핫픽스');
+    expect(rows[1]).toHaveTextContent('PAUSED');
+  });
+
   it('필터 조건에 맞는 캠페인이 없으면 알려 준다', async () => {
     const user = userEvent.setup();
     respondWithCampaigns([campaignFixtures[0]]);
