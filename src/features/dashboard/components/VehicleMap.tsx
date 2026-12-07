@@ -71,7 +71,10 @@ export function VehicleMap({ markers, edges, isReadyToFit }: VehicleMapProps) {
     >
       <FitBoundsOnce getBounds={isReadyToFit ? getBounds : null} />
       <MapPane layer="vehicles">
-        <MarkerClusterLayer clusterLabel={formatClusterLabel}>
+        <MarkerClusterLayer
+          clusterLabel={formatClusterLabel}
+          trailingColor={styles.vehicle.unassigned.normal.fillColor}
+        >
           {markers.map((marker) => (
             <CircleMarker
               key={marker.vehicleId}
