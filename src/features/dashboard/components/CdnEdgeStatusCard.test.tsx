@@ -38,6 +38,19 @@ describe('CdnEdgeStatusCard', () => {
     expect(busan).toHaveTextContent('부산edge-busan장애배정 22대');
   });
 
+  it('Edge 이름 앞에 서버 설정 순서대로 정한 구분색을 붙인다', () => {
+    renderCard({
+      status: 'success',
+      data: [cdnEdgeStatusFixture(), cdnEdgeStatusFixture({ edgeId: 'edge-busan', name: '부산' })],
+    });
+
+    expect(
+      screen
+        .getAllByRole('listitem')
+        .map((item) => item.querySelector('[data-edge-color]')?.getAttribute('data-edge-color')),
+    ).toEqual(['edge-1', 'edge-2']);
+  });
+
   it('자세히 링크로 CDN Edge 화면에 간다', () => {
     renderCard({ status: 'success', data: [cdnEdgeStatusFixture()] });
 

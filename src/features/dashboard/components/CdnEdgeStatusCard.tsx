@@ -1,6 +1,8 @@
 import { Link } from 'react-router';
 
 import type { CdnEdgeStatus } from '@/shared/cdnEdge/cdnEdgeSchema';
+import { EDGE_COLORS, edgeColorsById } from '@/shared/cdnEdge/edgeColor';
+import { EdgeColorSwatch } from '@/shared/cdnEdge/EdgeColorSwatch';
 import { EdgeHealthBadge } from '@/shared/cdnEdge/EdgeHealthBadge';
 import { ROUTES } from '@/shared/config/routes';
 import type { QueryState } from '@/shared/lib/toQueryState';
@@ -46,6 +48,7 @@ export function CdnEdgeStatusCard({ state }: CdnEdgeStatusCardProps) {
         />
       );
     }
+    const colors = edgeColorsById(state.data);
     return (
       <ul className="flex flex-col gap-3">
         {state.data.map((edge) => (
@@ -54,7 +57,11 @@ export function CdnEdgeStatusCard({ state }: CdnEdgeStatusCardProps) {
             className="flex items-center justify-between gap-2.5 rounded-md bg-subtle px-3 py-2.5"
           >
             <div className="flex min-w-0 flex-col gap-0.5">
-              <p className="truncate text-sm font-medium text-fg">{edge.name}</p>
+              <p className="flex items-center gap-1.5 text-sm font-medium text-fg">
+                {/* 같은 목록으로 만든 색이라 늘 있다 */}
+                <EdgeColorSwatch color={colors.get(edge.edgeId) ?? EDGE_COLORS[0]} />
+                <span className="truncate">{edge.name}</span>
+              </p>
               <p className="truncate font-mono text-2xs text-fg-muted">{edge.edgeId}</p>
             </div>
             <div className="flex shrink-0 flex-col items-end gap-1">

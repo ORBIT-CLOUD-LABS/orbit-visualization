@@ -1,4 +1,5 @@
 import type { CdnEdgeStatus } from '@/shared/cdnEdge/cdnEdgeSchema';
+import { EDGE_COLORS, edgeColorsById } from '@/shared/cdnEdge/edgeColor';
 import { EmptyState } from '@/shared/ui/EmptyState';
 import { LoadErrorAlert } from '@/shared/ui/LoadErrorAlert';
 import { LoadingRows } from '@/shared/ui/LoadingRows';
@@ -55,10 +56,16 @@ export function EdgeCardList({
         />
       );
     }
+    const colors = edgeColorsById(edges);
     return (
       <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
         {edges.map((edge) => (
-          <EdgeCard key={edge.edgeId} edge={edge} />
+          // 같은 목록으로 만든 색이라 늘 있다
+          <EdgeCard
+            key={edge.edgeId}
+            edge={edge}
+            color={colors.get(edge.edgeId) ?? EDGE_COLORS[0]}
+          />
         ))}
       </div>
     );
