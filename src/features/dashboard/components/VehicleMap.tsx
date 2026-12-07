@@ -14,6 +14,7 @@ import { MarkerClusterLayer } from '@/shared/map/MarkerClusterLayer';
 import { useMapPathStyles } from '@/shared/map/useMapPathStyles';
 import { TONE_CLASS } from '@/shared/ui/toneClass';
 
+import { useUnclusteredVehicles } from '../hooks/useUnclusteredVehicles';
 import { buildEdgeLinks } from '../lib/buildEdgeLinks';
 import type { VehicleMarker } from '../lib/toVehicleMarkers';
 
@@ -42,7 +43,18 @@ type VehicleMapProps = {
 /** 차량 마지막 위치와 Edge 대표 좌표를 그리는 Leaflet 지도 */
 export function VehicleMap({ markers, edges, isReadyToFit }: VehicleMapProps) {
   const styles = useMapPathStyles();
-  const links = useMemo(() => buildEdgeLinks(markers, edges), [markers, edges]);
+  const { unclusteredIds, trackMarker, onUnclusteredChange } = useUnclusteredVehicles();
+  // 묶음 안에 숨은 차량의 선은 끝점 마커가 보이지 않아 긋지 않는다
+  const links = useMemo(
+    () =>
+      buildEdgeLinks(
+        unclusteredIds === null
+          ? markers
+          : markers.filter((marker) => unclusteredIds.has(marker.vehicleId)),
+        edges,
+      ),
+    [markers, edges, unclusteredIds],
+  );
   const getBounds = useCallback(
     () =>
       computeMapBounds([
@@ -75,10 +87,14 @@ export function VehicleMap({ markers, edges, isReadyToFit }: VehicleMapProps) {
         ))}
       </MapPane>
       <MapPane layer="vehicles">
-        <MarkerClusterLayer clusterLabel={formatClusterLabel}>
+        <MarkerClusterLayer
+          clusterLabel={formatClusterLabel}
+          onUnclusteredChange={onUnclusteredChange}
+        >
           {markers.map((marker) => (
             <CircleMarker
               key={marker.vehicleId}
+              ref={trackMarker(marker.vehicleId)}
               center={marker.position}
               radius={4}
               pathOptions={styles.vehicle[marker.tone]}
