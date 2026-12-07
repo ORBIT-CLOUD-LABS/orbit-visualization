@@ -1,7 +1,7 @@
 import type { CdnEdgeStatus } from '@/shared/cdnEdge/cdnEdgeSchema';
 import { EDGE_COLOR_BG_CLASS, withEdgeColors } from '@/shared/cdnEdge/edgeColor';
 
-import type { MapLegendItem } from './MapLegend';
+import type { MapLegendItem, MapLegendSwatch } from './MapLegend';
 
 /**
  * Edge 마다 구분색 견본을 단 범례 항목. 이름은 Edge 이름이다.
@@ -13,14 +13,11 @@ export function edgeLegendItems(
 ): MapLegendItem[] {
   return withEdgeColors(edges).map(({ edge, color }) => {
     const colorClass = EDGE_COLOR_BG_CLASS[color];
+    const edgeSwatch: MapLegendSwatch = { shape: 'square', colorClass };
     return {
+      id: `edge-${edge.edgeId}`,
       label: edge.name,
-      swatches: withVehicle
-        ? [
-            { shape: 'square', colorClass },
-            { shape: 'dot', colorClass },
-          ]
-        : [{ shape: 'square', colorClass }],
+      swatches: withVehicle ? [edgeSwatch, { shape: 'dot', colorClass }] : [edgeSwatch],
     };
   });
 }

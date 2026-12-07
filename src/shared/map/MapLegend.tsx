@@ -22,6 +22,8 @@ export type MapLegendSwatch =
     };
 
 export type MapLegendItem = {
+  /** 항목 key. Edge 이름은 겹칠 수 있으므로 label 과 따로 둔다 */
+  id: string;
   label: string;
   swatches: readonly MapLegendSwatch[];
 };
@@ -49,7 +51,7 @@ export function MapLegend({ items, className }: MapLegendProps) {
       )}
     >
       {items.map((item) => (
-        <li key={item.label} className="flex items-center gap-1.5">
+        <li key={item.id} className="flex items-center gap-1.5">
           {item.swatches.length > 0 && (
             <span aria-hidden="true" className="flex items-center gap-0.5">
               {item.swatches.map((swatch, index) => (

@@ -59,6 +59,8 @@ describe('VehicleDetailPage', () => {
     expect(location).toHaveTextContent('37.5200');
     expect(location).toHaveTextContent('126.9000');
     expect(await within(location).findByText('edge-seoul · 8.6 km')).toBeInTheDocument();
+    // Edge 를 받으면 배정 Edge 앞에 지도와 같은 구분색을 붙인다
+    expect(summary.querySelector('[data-edge-color]')).toHaveAttribute('data-edge-color', 'edge-1');
 
     const history = screen.getByRole('table', { name: '업데이트 이력' });
     expect(await within(history).findAllByRole('row')).toHaveLength(2);

@@ -14,6 +14,7 @@ import { EdgeMarkerPopup } from './EdgeMarkerPopup';
 
 // 장애는 마커 색이 아니라 라벨로 알리므로 라벨 견본을 보여 준다 (CdnEdgeMarker)
 const UNHEALTHY_LEGEND_ITEM: MapLegendItem = {
+  id: 'edge-unhealthy',
   label: '장애 Edge',
   swatches: [{ shape: 'text', text: '이름 (장애)', colorClass: 'font-medium text-danger' }],
 };

@@ -1,10 +1,10 @@
 import type { PathOptions } from 'leaflet';
 
-import type { EdgeColor } from '@/shared/cdnEdge/edgeColor';
+import { edgeColorOf, type EdgeColor } from '@/shared/cdnEdge/edgeColor';
 import type { UpdateResult } from '@/shared/vehicle/updateResult';
 
 /** 차량 마커 채움색. 배정 Edge 의 구분색이고, 배정 Edge 가 없으면 unassigned */
-export type VehicleMarkerColor = EdgeColor | 'unassigned';
+type VehicleMarkerColor = EdgeColor | 'unassigned';
 
 /** normal: 테두리 없음(흰 외곽선), failed: 최근 업데이트가 실패해 빨간 테두리 */
 type VehicleMarkerState = 'normal' | 'failed';
@@ -55,6 +55,7 @@ export function vehicleMarkerStyle(
   assignedEdgeId: string | null,
   result: UpdateResult | null,
 ): PathOptions {
-  const fill = assignedEdgeId === null ? undefined : edgeColors.get(assignedEdgeId);
-  return styles.vehicle[fill ?? 'unassigned'][result === 'FAILED' ? 'failed' : 'normal'];
+  return styles.vehicle[edgeColorOf(edgeColors, assignedEdgeId) ?? 'unassigned'][
+    result === 'FAILED' ? 'failed' : 'normal'
+  ];
 }
