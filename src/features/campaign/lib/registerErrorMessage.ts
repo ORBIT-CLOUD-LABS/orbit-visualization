@@ -10,14 +10,16 @@ export type ErrorMessage = {
 const MESSAGE_BY_CODE: Record<string, ErrorMessage> = {
   INVALID_INPUT: {
     title: '입력값이 올바르지 않습니다',
-    description: '필수 값과 현재 버전 범위, 시작·종료 일시를 확인하세요',
+    // 서버는 어느 칸이 틀렸는지 알려 주지 않아 폼 전체 안내로 보여 준다
+    description: '필수 값과 현재 버전 범위, 시작·종료 일시, 카나리 정책을 확인하세요',
   },
   ARTIFACT_NOT_FOUND: {
     title: '선택한 파일을 찾을 수 없습니다',
     description: '파일이 삭제됐을 수 있습니다. 다른 파일을 선택하세요',
   },
   ACTIVE_CAMPAIGN_EXISTS: {
-    title: '같은 대상 조건과 목표 버전의 활성 캠페인이 이미 있습니다',
+    // 서버는 일시 중지(PAUSED) 캠페인도 끝나지 않은 캠페인으로 보고 중복 판정한다
+    title: '같은 대상 조건과 목표 버전의 활성·일시 중지 캠페인이 이미 있습니다',
     description: '기존 캠페인을 비활성화하거나 대상 조건·목표 버전을 바꿔 주세요',
   },
 };

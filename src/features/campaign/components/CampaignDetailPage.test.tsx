@@ -5,6 +5,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { failure, success } from '@/mocks/apiEnvelope';
 import { campaignDetailFixture, campaignStatsFixture } from '@/mocks/campaignHandlers';
+import { CDN_EDGES_URL, cdnEdgesResponse, cdnEdgeStatusFixture } from '@/mocks/cdnEdgeHandlers';
 import { server } from '@/mocks/server';
 
 import { renderCampaignRoute } from '../test/renderCampaignRoute';
@@ -72,6 +73,41 @@ describe('CampaignDetailPage', () => {
     expect(within(info).getByText('현재 버전 범위').nextElementSibling).toHaveTextContent(
       '제한 없음',
     );
+  });
+
+  it('카나리 캠페인은 등록 때 고른 정책을 보여 준다', async () => {
+    renderPage();
+
+    await screen.findByRole('heading', { name: 'MODEL-A 1.1.0 배포' });
+    const info = screen.getByRole('region', { name: '캠페인 정보' });
+    expect(within(info).getByRole('heading', { name: '배포 방식' })).toBeInTheDocument();
+    expect(within(info).getByText('카나리')).toBeInTheDocument();
+    expect(within(info).getByText('선정 방식').nextElementSibling).toHaveTextContent(
+      '비율 (차량 ID 해시)',
+    );
+    expect(within(info).getByText('단계').nextElementSibling).toHaveTextContent(
+      '1% → 10% → 50% → 100%',
+    );
+    expect(within(info).getByText('승격').nextElementSibling).toHaveTextContent(
+      '자동 승격 · 성공률 95% 이상 · 결과 보고 10대 이상 · 60분 대기',
+    );
+    expect(within(info).getByText('자동 중단').nextElementSibling).toHaveTextContent(
+      '실패율 5% 초과 시 일시 중지 (결과 보고 10대 이상)',
+    );
+  });
+
+  it('정책이 없는 캠페인은 전체 배포로 보여 준다', async () => {
+    server.use(
+      http.get(DETAIL_PATH, () =>
+        HttpResponse.json(success({ ...campaignDetailFixture, rollout: null })),
+      ),
+    );
+    renderPage();
+
+    await screen.findByRole('heading', { name: 'MODEL-A 1.1.0 배포' });
+    const info = screen.getByRole('region', { name: '캠페인 정보' });
+    expect(within(info).getByText('전체 배포')).toBeInTheDocument();
+    expect(within(info).queryByText('선정 방식')).not.toBeInTheDocument();
   });
 
   it('진행 현황 비율과 실패 사유를 건수 순서로 보여 준다', async () => {
@@ -218,6 +254,30 @@ describe('CampaignDetailPage', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent('비활성화하지 못했습니다');
   });
 
+  it('일시 중지한 캠페인도 비활성화할 수 있다', async () => {
+    const user = userEvent.setup();
+    vi.spyOn(window, 'confirm').mockReturnValue(true);
+    let body: unknown;
+    server.use(
+      http.get(DETAIL_PATH, () =>
+        HttpResponse.json(success({ ...campaignDetailFixture, status: 'PAUSED' })),
+      ),
+      http.patch(DETAIL_PATH, async ({ request }) => {
+        body = await request.json();
+        return HttpResponse.json(success({ ...campaignDetailFixture, status: 'INACTIVE' }));
+      }),
+    );
+    renderPage();
+
+    await screen.findByRole('heading', { name: 'MODEL-A 1.1.0 배포' });
+    const info = screen.getByRole('region', { name: '캠페인 정보' });
+    expect(within(info).getByText('PAUSED')).toBeInTheDocument();
+    await user.click(within(info).getByRole('button', { name: '비활성화' }));
+
+    expect(await within(info).findByText('INACTIVE')).toBeInTheDocument();
+    expect(body).toEqual({ status: 'INACTIVE' });
+  });
+
   it('비활성 캠페인에는 비활성화 버튼이 없다', async () => {
     server.use(
       http.get(DETAIL_PATH, () =>
@@ -228,6 +288,65 @@ describe('CampaignDetailPage', () => {
 
     await screen.findByRole('heading', { name: 'MODEL-A 1.1.0 배포' });
     expect(screen.queryByRole('button', { name: '비활성화' })).not.toBeInTheDocument();
+  });
+
+  it('Edge별로 이 캠페인의 성공·실패 수를 보여 주고, 기록이 없는 Edge 는 0 으로 둔다', async () => {
+    server.use(
+      http.get(CDN_EDGES_URL, () =>
+        cdnEdgesResponse([
+          cdnEdgeStatusFixture({
+            assignedVehicles: 64,
+            downloads: [
+              { campaignId: 5, succeeded: 9, failed: 9 },
+              { campaignId: 7, succeeded: 40, failed: 2 },
+            ],
+          }),
+          cdnEdgeStatusFixture({
+            edgeId: 'edge-busan',
+            name: '부산',
+            healthy: false,
+            assignedVehicles: 22,
+            downloads: [],
+          }),
+        ]),
+      ),
+    );
+    renderPage();
+
+    const card = await screen.findByRole('region', { name: 'Edge별 다운로드' });
+    const rows = await within(card).findAllByRole('row');
+    const cellTexts = rows.slice(1).map((row) =>
+      within(row)
+        .getAllByRole('cell')
+        .map((cell) => cell.textContent),
+    );
+    expect(cellTexts).toEqual([
+      ['edge-seoul', '서울', '정상', '40', '2', '64'],
+      ['edge-busan', '부산', '장애', '0', '0', '22'],
+    ]);
+  });
+
+  it('Edge 가 없으면 Edge별 다운로드에 빈 상태를 보여 준다', async () => {
+    server.use(http.get(CDN_EDGES_URL, () => cdnEdgesResponse([])));
+    renderPage();
+
+    const card = await screen.findByRole('region', { name: 'Edge별 다운로드' });
+    expect(await within(card).findByText('등록된 CDN Edge가 없습니다')).toBeInTheDocument();
+  });
+
+  it('Edge 상태를 불러오지 못하면 그 카드에서만 다시 시도할 수 있다', async () => {
+    const user = userEvent.setup();
+    server.use(http.get(CDN_EDGES_URL, serverError, { once: true }));
+    renderPage();
+
+    const card = await screen.findByRole('region', { name: 'Edge별 다운로드' });
+    expect(await within(card).findByRole('alert')).toHaveTextContent(
+      'Edge별 다운로드를 불러오지 못했습니다',
+    );
+    expect(screen.getByRole('heading', { name: 'MODEL-A 1.1.0 배포' })).toBeInTheDocument();
+    await user.click(within(card).getByRole('button', { name: '다시 시도' }));
+
+    expect(await within(card).findAllByRole('row')).toHaveLength(2);
   });
 
   it('없는 캠페인이면 본문 전체를 빈 상태로 바꾸고 목록으로 돌아가게 한다', async () => {

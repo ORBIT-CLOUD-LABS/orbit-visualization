@@ -11,6 +11,8 @@ import { CampaignRegisterPage } from './CampaignRegisterPage';
 
 const REGISTER_PATH = '/api/v1/admin/campaigns';
 const ARTIFACTS_PATH = '/api/v1/admin/artifacts';
+const ROLLOUT_OPTIONS_PATH = '/api/v1/admin/campaigns/rollout-options';
+const CANARY = /카나리 배포/;
 const FILE_LABEL = /배포할 파일/;
 const FILE_12 = '#12 · MODEL-A · 1.1.0 · 서명 키 v1';
 
@@ -34,6 +36,20 @@ async function fillForm(user: UserEvent) {
   await user.selectOptions(await screen.findByRole('combobox', { name: FILE_LABEL }), FILE_12);
   await user.type(screen.getByLabelText(/시작 일시/), '2026-10-28T00:00');
   await user.type(screen.getByLabelText(/종료 일시/), '2026-11-28T00:00');
+}
+
+async function chooseCanary(user: UserEvent) {
+  const canary = screen.getByRole('radio', { name: CANARY });
+  await vi.waitFor(() => {
+    expect(canary).toBeEnabled();
+  });
+  await user.click(canary);
+}
+
+async function retype(user: UserEvent, name: string | RegExp, value: string) {
+  const input = screen.getByRole('textbox', { name });
+  await user.clear(input);
+  await user.type(input, value);
 }
 
 describe('CampaignRegisterPage', () => {
@@ -91,6 +107,93 @@ describe('CampaignRegisterPage', () => {
     });
   });
 
+  it('카나리 배포를 고르면 고른 정책을 함께 보낸다', async () => {
+    const user = userEvent.setup();
+    const request = captureRequest();
+    const { router } = renderPage();
+    await fillForm(user);
+    await user.type(screen.getByRole('textbox', { name: '지역' }), 'KR{Enter}JP{Enter}');
+
+    await chooseCanary(user);
+    await user.click(screen.getByRole('radio', { name: '지역 우선' }));
+    await user.type(screen.getByRole('textbox', { name: '우선할 지역' }), 'KR{Enter}');
+    await user.click(screen.getByRole('button', { name: '4단계 1·10·50·100' }));
+    await retype(user, '3단계 비율 (%)', '40');
+    await user.click(screen.getByRole('radio', { name: '자동 승격' }));
+    await retype(user, /최소 대기 시간/, '30');
+    await user.click(screen.getByRole('checkbox', { name: '자동 중단 사용' }));
+    await user.click(screen.getByRole('button', { name: '캠페인 등록' }));
+
+    await vi.waitFor(() => {
+      expect(router.state.location.pathname).toBe('/campaigns/9');
+    });
+    expect(request.body()).toMatchObject({
+      target: { regions: ['KR', 'JP'] },
+      rollout: {
+        selection: 'REGION_PRIORITY',
+        priorityValues: ['KR'],
+        stages: [1, 10, 40, 100],
+        promotion: 'AUTO',
+        autoPromotion: { minSuccessRate: 95, minReportCount: 10, minWaitMinutes: 30 },
+        autoHalt: { maxFailureRate: 5, minReportCount: 10 },
+      },
+    });
+  });
+
+  it('카나리를 골랐다가 전체 배포로 돌아가면 정책을 보내지 않는다', async () => {
+    const user = userEvent.setup();
+    const request = captureRequest();
+    renderPage();
+    await fillForm(user);
+
+    await chooseCanary(user);
+    await user.click(screen.getByRole('radio', { name: /전체 배포/ }));
+    await user.click(screen.getByRole('button', { name: '캠페인 등록' }));
+
+    await vi.waitFor(() => {
+      expect(request.body()).toBeDefined();
+    });
+    expect(request.body()).not.toHaveProperty('rollout');
+  });
+
+  it('단계 비율이 앞 단계보다 크지 않으면 요청하지 않고 그 단계에 알려 준다', async () => {
+    const user = userEvent.setup();
+    const request = captureRequest();
+    renderPage();
+    await fillForm(user);
+
+    await chooseCanary(user);
+    await retype(user, '2단계 비율 (%)', '1');
+    await user.click(screen.getByRole('button', { name: '캠페인 등록' }));
+
+    expect(screen.getByRole('textbox', { name: '2단계 비율 (%)' })).toHaveAccessibleDescription(
+      /2단계 비율\(1%\)은 1단계\(1%\)보다 커야 합니다/,
+    );
+    expect(request.body()).toBeUndefined();
+  });
+
+  it('카나리 선택지를 불러오지 못하면 카나리를 막고 다시 시도할 수 있다', async () => {
+    const user = userEvent.setup();
+    server.use(
+      http.get(
+        ROLLOUT_OPTIONS_PATH,
+        () => HttpResponse.json(failure('INTERNAL_SERVER_ERROR'), { status: 500 }),
+        { once: true },
+      ),
+    );
+    renderPage();
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      '카나리 선택지를 불러오지 못했습니다',
+    );
+    expect(screen.getByRole('radio', { name: CANARY })).toBeDisabled();
+    expect(screen.getByRole('radio', { name: /전체 배포/ })).toBeChecked();
+
+    await user.click(screen.getByRole('button', { name: '다시 시도' }));
+    await chooseCanary(user);
+    expect(screen.getByRole('radio', { name: '비율 (차량 ID 해시)' })).toBeChecked();
+  });
+
   it('등록하는 동안 입력과 버튼을 막는다', async () => {
     const user = userEvent.setup();
     server.use(http.post(REGISTER_PATH, () => new Promise<never>(() => undefined)));
@@ -123,7 +226,7 @@ describe('CampaignRegisterPage', () => {
     );
   });
 
-  it('같은 활성 캠페인이 있으면(409) 안내 문구를 보여 주고 code 는 드러내지 않는다', async () => {
+  it('같은 활성·일시 중지 캠페인이 있으면(409) 안내 문구를 보여 주고 code 는 드러내지 않는다', async () => {
     const user = userEvent.setup();
     server.use(
       http.post(REGISTER_PATH, () =>
@@ -136,7 +239,9 @@ describe('CampaignRegisterPage', () => {
     await user.click(screen.getByRole('button', { name: '캠페인 등록' }));
 
     const alert = await screen.findByRole('alert');
-    expect(alert).toHaveTextContent('같은 대상 조건과 목표 버전의 활성 캠페인이 이미 있습니다');
+    expect(alert).toHaveTextContent(
+      '같은 대상 조건과 목표 버전의 활성·일시 중지 캠페인이 이미 있습니다',
+    );
     expect(alert).toHaveTextContent(
       '기존 캠페인을 비활성화하거나 대상 조건·목표 버전을 바꿔 주세요',
     );

@@ -1,8 +1,10 @@
 import { Link, useParams } from 'react-router';
 
 import { ApiError } from '@/shared/api/ApiError';
+import { useCdnEdges } from '@/shared/cdnEdge/useCdnEdges';
 import { ROUTES } from '@/shared/config/routes';
 import { parseId } from '@/shared/lib/parseId';
+import { toQueryState } from '@/shared/lib/toQueryState';
 import { Breadcrumb } from '@/shared/ui/Breadcrumb';
 import { buttonClassName } from '@/shared/ui/buttonClassName';
 import { Card } from '@/shared/ui/Card';
@@ -15,6 +17,7 @@ import { useCampaignStats } from '../hooks/useCampaignStats';
 import { CampaignInfoCard } from './CampaignInfoCard';
 import { CampaignStatsSection } from './CampaignStatsSection';
 import { DeactivateCampaignButton } from './DeactivateCampaignButton';
+import { EdgeDownloadsCard } from './EdgeDownloadsCard';
 
 const NOT_FOUND = 404;
 const BREADCRUMB_PARENT = { label: '캠페인', to: ROUTES.campaigns };
@@ -26,6 +29,7 @@ export function CampaignDetailPage() {
   const { data: campaign, error, isPending, refetch } = useCampaign(campaignId);
   // 상세를 기다리지 않고 진행 현황도 함께 요청한다
   const statsQuery = useCampaignStats(campaignId);
+  const edgesQuery = useCdnEdges();
   const isNotFound =
     campaignId === null || (error instanceof ApiError && error.status === NOT_FOUND);
 
@@ -53,12 +57,13 @@ export function CampaignDetailPage() {
           <CampaignInfoCard
             campaign={campaign}
             action={
-              campaign.status === 'ACTIVE' && (
+              campaign.status !== 'INACTIVE' && (
                 <DeactivateCampaignButton campaignId={campaign.campaignId} />
               )
             }
           />
           <CampaignStatsSection statsQuery={statsQuery} />
+          <EdgeDownloadsCard campaignId={campaign.campaignId} edges={toQueryState(edgesQuery)} />
         </>
       );
     }

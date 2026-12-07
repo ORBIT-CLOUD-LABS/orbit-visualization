@@ -15,7 +15,7 @@ describe('getCampaigns', () => {
   it('모르는 상태가 오면 오류를 던진다', async () => {
     server.use(
       http.get('/api/v1/admin/campaigns', () =>
-        HttpResponse.json(success({ campaigns: [{ ...campaignFixtures[0], status: 'PAUSED' }] })),
+        HttpResponse.json(success({ campaigns: [{ ...campaignFixtures[0], status: 'ARCHIVED' }] })),
       ),
     );
 

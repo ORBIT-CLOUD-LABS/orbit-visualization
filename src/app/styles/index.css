@@ -82,6 +82,9 @@
   --text-2xl--line-height: 30px;
   --text-3xl: 24px;
   --text-3xl--line-height: 32px;
+
+  /* 격자 열. grid-cols-2 는 minmax(0, 1fr) 라 내용 폭으로 크기를 정하는 곳(지도 팝업)에서는 칸이 좁아진다 */
+  --grid-template-columns-label-value: auto auto;
 }
 
 @layer base {

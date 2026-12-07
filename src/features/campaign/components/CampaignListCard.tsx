@@ -1,12 +1,13 @@
 import { useState } from 'react';
 
+import { CAMPAIGN_STATUSES } from '@/shared/campaign/campaignStatus';
 import { formatPageSummary } from '@/shared/lib/formatPageSummary';
 import { usePagination } from '@/shared/lib/usePagination';
 import { Card } from '@/shared/ui/Card';
 import { EmptyState } from '@/shared/ui/EmptyState';
 import { Pagination } from '@/shared/ui/Pagination';
 
-import { CAMPAIGN_STATUSES, type CampaignSummary } from '../api/campaignSchemas';
+import type { CampaignSummary } from '../api/campaignSchemas';
 import { CampaignTable } from './CampaignTable';
 import { ALL, FilterSelect } from './FilterSelect';
 import { RegisterCampaignLink } from './RegisterCampaignLink';

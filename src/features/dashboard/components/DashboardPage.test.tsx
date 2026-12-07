@@ -3,7 +3,7 @@ import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { MemoryRouter } from 'react-router';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { failure } from '@/mocks/apiEnvelope';
 import { CDN_EDGES_URL, cdnEdgeStatusFixture, cdnEdgesResponse } from '@/mocks/cdnEdgeHandlers';
@@ -43,6 +43,10 @@ describe('DashboardPage', () => {
 
   beforeEach(() => {
     sse = fakeSseClient();
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
   });
 
   it('SSE 연결 뒤 스냅샷으로 통계와 차량 목록을 그린다', async () => {
@@ -117,6 +121,29 @@ describe('DashboardPage', () => {
     expect(sse.reconnect).toHaveBeenCalledOnce();
   });
 
+  it('keep-alive 를 받으면 연결 확인 시각만 바꾸고 마지막 갱신 시각은 그대로 둔다', async () => {
+    // Date 만 고정한다. timer 까지 바꾸면 findBy 가 멈춘다
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date(2026, 10, 24, 10, 0, 31));
+    renderPage();
+    sse.setStatus('connected');
+    await screen.findByRole('link', { name: 'VH-0001' });
+    expect(screen.getByText(/^마지막 갱신/)).toHaveTextContent('마지막 갱신 10:00:31');
+    expect(screen.getByText(/^연결 확인/)).toHaveTextContent('연결 확인 —');
+
+    vi.setSystemTime(new Date(2026, 10, 24, 10, 0, 46));
+    sse.keepAlive();
+
+    expect(screen.getByText(/^연결 확인/)).toHaveTextContent('연결 확인 10:00:46');
+    expect(screen.getByText(/^마지막 갱신/)).toHaveTextContent('마지막 갱신 10:00:31');
+
+    sse.setStatus('disconnected');
+
+    expect(
+      screen.getByText('실시간 연결이 끊겨 화면이 갱신되지 않습니다. 마지막 갱신 10:00:31'),
+    ).toBeInTheDocument();
+  });
+
   it('스냅샷을 받기 전에는 로딩 상태를 보여 준다', () => {
     renderPage();
 
@@ -184,6 +211,46 @@ describe('DashboardPage', () => {
     await user.click(within(card).getByRole('button', { name: '다시 시도' }));
 
     expect(await within(card).findByText('edge-seoul')).toBeInTheDocument();
+  });
+
+  it('지도를 펼치면 Edge 카드를 숨기고 접으면 다시 보여 준다', async () => {
+    const user = userEvent.setup();
+    renderPage();
+
+    expect(screen.getByRole('region', { name: 'CDN Edge 상태' })).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: '크게 보기' }));
+
+    expect(screen.queryByRole('region', { name: 'CDN Edge 상태' })).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: '작게 보기' }));
+
+    expect(screen.getByRole('region', { name: 'CDN Edge 상태' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: '크게 보기' })).toBeInTheDocument();
+  });
+
+  it('지도를 펼치고 접어도 차량 목록 필터를 유지한다', async () => {
+    const user = userEvent.setup();
+    server.use(
+      http.get(DASHBOARD_VEHICLES_URL, () =>
+        vehicleSnapshotResponse([
+          vehicleStatusFixture({ vehicleId: 'VH-0001' }),
+          vehicleStatusFixture({ vehicleId: 'VH-0002' }),
+        ]),
+      ),
+    );
+    renderPage();
+    sse.setStatus('connected');
+    await screen.findByRole('link', { name: 'VH-0001' });
+    const search = screen.getByRole('searchbox', { name: 'vehicleId 검색' });
+    await user.type(search, '0002');
+
+    await user.click(screen.getByRole('button', { name: '크게 보기' }));
+    await user.click(screen.getByRole('button', { name: '작게 보기' }));
+
+    expect(search).toHaveValue('0002');
+    expect(screen.queryByRole('link', { name: 'VH-0001' })).not.toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'VH-0002' })).toBeInTheDocument();
   });
 
   it('체크인한 차량이 없으면 빈 상태를 보여 준다', async () => {

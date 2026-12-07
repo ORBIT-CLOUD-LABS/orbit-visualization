@@ -6,13 +6,24 @@ import { Alert } from '@/shared/ui/Alert';
 import { Button } from '@/shared/ui/Button';
 import { buttonClassName } from '@/shared/ui/buttonClassName';
 import { Input } from '@/shared/ui/Input';
+import { LoadErrorAlert } from '@/shared/ui/LoadErrorAlert';
 
-import type { ArtifactOption } from '../api/campaignSchemas';
+import type { ArtifactOption, RolloutOptions } from '../api/campaignSchemas';
 import type { RegisterCampaignInput } from '../api/registerCampaign';
 import type { CampaignFormErrors, CampaignFormValues } from '../lib/campaignFormSchema';
 import { registerErrorMessage } from '../lib/registerErrorMessage';
+import {
+  canUseRollout,
+  createRolloutFormValues,
+  type RolloutFormErrors,
+  type RolloutFormField,
+  type RolloutFormValues,
+} from '../lib/rolloutFormValues';
 import { validateCampaignForm } from '../lib/validateCampaignForm';
+import { validateRolloutForm } from '../lib/validateRolloutForm';
 import { ArtifactSelect } from './ArtifactSelect';
+import { DeployModeField, type DeployMode } from './DeployModeField';
+import { RolloutPolicyFields } from './RolloutPolicyFields';
 import { TagInput } from './TagInput';
 
 /** 파일 선택은 목록을 불러온 뒤에 찾으므로 id 로 들고 있는다 */
@@ -21,10 +32,43 @@ type FormField = keyof FormState;
 
 const UTC_HELP = 'UTC 기준';
 
+// 칸을 고치면 그 칸과 함께 맞지 않게 된 오류를 지운다
+function rolloutErrorKeysOf(field: RolloutFormField): (keyof RolloutFormErrors)[] {
+  switch (field) {
+    case 'selection':
+    case 'priorityValues':
+      return ['priorityValues'];
+    case 'stages':
+      return ['stages', 'stageIndex'];
+    case 'promotion':
+    case 'autoHalt':
+      return [];
+    default:
+      return [field];
+  }
+}
+
+function canaryUnavailableReason(
+  options: RolloutOptions | undefined,
+  isLoadFailed: boolean,
+): string | undefined {
+  if (isLoadFailed) {
+    return '카나리 선택지를 불러오지 못했습니다';
+  }
+  if (options === undefined) {
+    return '카나리 선택지를 불러오는 중…';
+  }
+  return canUseRollout(options) ? undefined : '서버가 지원하는 카나리 방식이 없습니다';
+}
+
 type CampaignRegisterFormProps = {
   artifactOptions: readonly ArtifactOption[] | undefined;
   isArtifactsLoadFailed: boolean;
   onRetryArtifacts: () => void;
+  /** 불러오기 전이거나 실패했으면 undefined */
+  rolloutOptions: RolloutOptions | undefined;
+  isRolloutOptionsLoadFailed: boolean;
+  onRetryRolloutOptions: () => void;
   /** 처음 골라 둘 파일. 목록에 없으면 고르지 않는다 */
   initialArtifactId: number | null;
   isSubmitting: boolean;
@@ -39,6 +83,9 @@ export function CampaignRegisterForm({
   artifactOptions,
   isArtifactsLoadFailed,
   onRetryArtifacts,
+  rolloutOptions,
+  isRolloutOptionsLoadFailed,
+  onRetryRolloutOptions,
   initialArtifactId,
   isSubmitting,
   error,
@@ -56,8 +103,17 @@ export function CampaignRegisterForm({
     endAt: '',
   });
   const [errors, setErrors] = useState<CampaignFormErrors>({});
+  const [deployMode, setDeployMode] = useState<DeployMode>('ALL');
+  // 카나리를 처음 고를 때 서버 기본값으로 채운다. 전체 배포로 돌아가도 입력은 남겨 둔다
+  const [rolloutValues, setRolloutValues] = useState<RolloutFormValues | null>(null);
+  const [rolloutErrors, setRolloutErrors] = useState<RolloutFormErrors>({});
   const artifact = artifactOptions?.find(({ artifactId }) => artifactId === values.artifactId);
   const serverError = error === null ? null : registerErrorMessage(error);
+  const unavailableReason = canaryUnavailableReason(rolloutOptions, isRolloutOptionsLoadFailed);
+  const rollout =
+    deployMode === 'CANARY' && rolloutOptions !== undefined && rolloutValues !== null
+      ? { options: rolloutOptions, values: rolloutValues }
+      : null;
 
   function change<Field extends FormField>(field: Field, value: FormState[Field]) {
     setValues((previous) => ({ ...previous, [field]: value }));
@@ -65,18 +121,50 @@ export function CampaignRegisterForm({
       ...previous,
       [field === 'artifactId' ? 'artifact' : field]: undefined,
     }));
+    // 우선할 지역은 대상 지역 안에 있어야 하므로 대상 지역을 고치면 그 오류도 지운다
+    if (field === 'regions') {
+      setRolloutErrors((previous) => ({ ...previous, priorityValues: undefined }));
+    }
+    onEdit();
+  }
+
+  function changeDeployMode(mode: DeployMode) {
+    setDeployMode(mode);
+    if (mode === 'CANARY' && rolloutOptions !== undefined) {
+      setRolloutValues((previous) => previous ?? createRolloutFormValues(rolloutOptions));
+    }
+    onEdit();
+  }
+
+  function changeRollout<Field extends RolloutFormField>(
+    field: Field,
+    value: RolloutFormValues[Field],
+  ) {
+    setRolloutValues((previous) => previous && { ...previous, [field]: value });
+    setRolloutErrors((previous) => {
+      const next = { ...previous };
+      for (const key of rolloutErrorKeysOf(field)) {
+        next[key] = undefined;
+      }
+      return next;
+    });
     onEdit();
   }
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     // 검증 스키마는 모르는 키(artifactId)를 버린다
-    const result = validateCampaignForm({ ...values, artifact: artifact ?? null });
-    if (!result.success) {
-      setErrors(result.errors);
+    const campaign = validateCampaignForm({ ...values, artifact: artifact ?? null });
+    const policy =
+      rollout === null
+        ? null
+        : validateRolloutForm(rollout.values, rollout.options, values.regions);
+    setErrors(campaign.success ? {} : campaign.errors);
+    setRolloutErrors(policy === null || policy.success ? {} : policy.errors);
+    if (!campaign.success || (policy !== null && !policy.success)) {
       return;
     }
-    onSubmit(result.input);
+    onSubmit(policy === null ? campaign.input : { ...campaign.input, rollout: policy.rollout });
   }
 
   return (
@@ -190,6 +278,28 @@ export function CampaignRegisterForm({
           disabled={isSubmitting}
         />
       </div>
+
+      <DeployModeField
+        value={deployMode}
+        onChange={changeDeployMode}
+        canaryUnavailableReason={unavailableReason}
+        disabled={isSubmitting}
+      />
+      {isRolloutOptionsLoadFailed && (
+        <LoadErrorAlert
+          message="카나리 선택지를 불러오지 못했습니다"
+          onRetry={onRetryRolloutOptions}
+        />
+      )}
+      {rollout !== null && (
+        <RolloutPolicyFields
+          options={rollout.options}
+          values={rollout.values}
+          errors={rolloutErrors}
+          onChange={changeRollout}
+          disabled={isSubmitting}
+        />
+      )}
 
       {serverError !== null && (
         <Alert type="error" title={serverError.title} description={serverError.description} />
