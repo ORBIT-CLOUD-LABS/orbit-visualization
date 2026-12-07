@@ -1,5 +1,7 @@
 import { Link } from 'react-router';
 
+import type { EdgeColor } from '@/shared/cdnEdge/edgeColor';
+import { EdgeIdWithColor } from '@/shared/cdnEdge/EdgeIdWithColor';
 import { routePaths } from '@/shared/config/routes';
 import { formatTimestamp } from '@/shared/lib/formatDateTime';
 import { Button } from '@/shared/ui/Button';
@@ -12,12 +14,19 @@ import type { VehicleDetail } from '../api/vehicleSchemas';
 
 type VehicleSummaryCardProps = {
   vehicle: VehicleDetail;
+  /** 배정 Edge 에 붙일 Edge 구분색. Edge 를 받지 못했으면 빈 Map 이라 id 만 보여 준다 */
+  edgeColors: ReadonlyMap<string, EdgeColor>;
   isRefreshing: boolean;
   onRefresh: () => void;
 };
 
 /** 차량 기본 정보. 제목은 vehicleId, 옆에 최근 결과 배지 */
-export function VehicleSummaryCard({ vehicle, isRefreshing, onRefresh }: VehicleSummaryCardProps) {
+export function VehicleSummaryCard({
+  vehicle,
+  edgeColors,
+  isRefreshing,
+  onRefresh,
+}: VehicleSummaryCardProps) {
   const { lastUpdate } = vehicle;
 
   return (
@@ -55,7 +64,9 @@ export function VehicleSummaryCard({ vehicle, isRefreshing, onRefresh }: Vehicle
           {vehicle.lastSeenAt === null ? null : formatTimestamp(vehicle.lastSeenAt)}
         </KeyValue>
         <KeyValue label="상태 갱신">{formatTimestamp(vehicle.updatedAt)}</KeyValue>
-        <KeyValue label="배정 Edge">{vehicle.assignedEdgeId}</KeyValue>
+        <KeyValue label="배정 Edge">
+          <EdgeIdWithColor edgeId={vehicle.assignedEdgeId} edgeColors={edgeColors} />
+        </KeyValue>
         <KeyValue label="다운로드 Edge">{lastUpdate?.edgeId}</KeyValue>
       </dl>
     </Card>

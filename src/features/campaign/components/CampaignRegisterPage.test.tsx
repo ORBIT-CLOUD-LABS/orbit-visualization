@@ -102,8 +102,8 @@ describe('CampaignRegisterPage', () => {
         currentVersionMin: '1.0.0',
         currentVersionMax: null,
       },
-      startAt: '2026-10-28T00:00:00.000Z',
-      endAt: '2026-11-28T00:00:00.000Z',
+      startAt: new Date(2026, 9, 28, 0, 0).toISOString(),
+      endAt: new Date(2026, 10, 28, 0, 0).toISOString(),
     });
   });
 

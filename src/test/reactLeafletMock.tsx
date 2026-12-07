@@ -29,6 +29,10 @@ export function CircleMarker({ children }: ChildrenProps) {
   return <>{children}</>;
 }
 
+export function Marker({ children }: ChildrenProps) {
+  return <>{children}</>;
+}
+
 export function Popup({ children }: ChildrenProps) {
   return <div>{children}</div>;
 }
@@ -44,9 +48,5 @@ export const mockTileLayer: TileLayerProps = {};
 
 export function TileLayer({ eventHandlers }: TileLayerProps) {
   mockTileLayer.eventHandlers = eventHandlers;
-  return null;
-}
-
-export function Polyline() {
   return null;
 }

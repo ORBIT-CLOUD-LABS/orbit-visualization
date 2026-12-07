@@ -1,6 +1,8 @@
 import { useId } from 'react';
 
 import type { CdnEdgeStatus } from '@/shared/cdnEdge/cdnEdgeSchema';
+import type { EdgeColor } from '@/shared/cdnEdge/edgeColor';
+import { EdgeColorSwatch } from '@/shared/cdnEdge/EdgeColorSwatch';
 import { EdgeHealthBadge } from '@/shared/cdnEdge/EdgeHealthBadge';
 import { KeyValue } from '@/shared/ui/KeyValue';
 
@@ -10,10 +12,12 @@ import { EdgeDownloadTable } from './EdgeDownloadTable';
 
 type EdgeCardProps = {
   edge: CdnEdgeStatus;
+  /** 지도 마커와 같은 Edge 구분색 */
+  color: EdgeColor;
 };
 
 /** Edge 하나의 정상 여부·대표 좌표·배정 차량 수와 캠페인별 다운로드 결과 */
-export function EdgeCard({ edge }: EdgeCardProps) {
+export function EdgeCard({ edge, color }: EdgeCardProps) {
   const titleId = useId();
 
   return (
@@ -23,8 +27,9 @@ export function EdgeCard({ edge }: EdgeCardProps) {
     >
       <div className="flex items-center justify-between gap-3">
         <div className="flex min-w-0 flex-col gap-0.5">
-          <h2 id={titleId} className="truncate text-md font-bold text-fg">
-            {edge.name}
+          <h2 id={titleId} className="flex items-center gap-2 text-md font-bold text-fg">
+            <EdgeColorSwatch color={color} />
+            <span className="truncate">{edge.name}</span>
           </h2>
           <p className="truncate font-mono text-2xs text-fg-muted">{edge.edgeId}</p>
         </div>

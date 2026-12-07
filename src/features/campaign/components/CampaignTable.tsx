@@ -2,6 +2,7 @@ import { Link } from 'react-router';
 
 import { CampaignStatusBadge } from '@/shared/campaign/CampaignStatusBadge';
 import { routePaths } from '@/shared/config/routes';
+import { formatDate } from '@/shared/lib/formatDateTime';
 import { buttonClassName } from '@/shared/ui/buttonClassName';
 import {
   TABLE_CELL as CELL,
@@ -10,7 +11,6 @@ import {
 } from '@/shared/ui/tableClassNames';
 
 import type { CampaignSummary } from '../api/campaignSchemas';
-import { formatUtcDate } from '../lib/formatUtc';
 
 const COLUMNS = ['ID', '이름', '차종', '목표 버전', '상태', '적용 기간', '등록일'] as const;
 
@@ -45,9 +45,9 @@ export function CampaignTable({ campaigns }: CampaignTableProps) {
                 <CampaignStatusBadge status={campaign.status} />
               </td>
               <td className={CELL}>
-                {formatUtcDate(campaign.startAt)} ~ {formatUtcDate(campaign.endAt)}
+                {formatDate(campaign.startAt)} ~ {formatDate(campaign.endAt)}
               </td>
-              <td className={CELL}>{formatUtcDate(campaign.createdAt)}</td>
+              <td className={CELL}>{formatDate(campaign.createdAt)}</td>
               <td className="h-12 px-4">
                 <Link
                   to={routePaths.campaignDetail(campaign.campaignId)}

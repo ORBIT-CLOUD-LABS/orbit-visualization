@@ -47,7 +47,7 @@ export function ExpandableMapCard({
     >
       <div
         id={mapAreaId}
-        className={cn('flex flex-col', isExpanded && !hasError ? 'h-140' : 'flex-1')}
+        className={cn('flex flex-col', isExpanded && !hasError ? 'h-map-expanded' : 'flex-1')}
       >
         {children}
       </div>

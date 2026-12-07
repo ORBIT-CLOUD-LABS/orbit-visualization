@@ -5,7 +5,6 @@ import { cn } from '@/shared/lib/cn';
 import { formatTimestamp } from '@/shared/lib/formatDateTime';
 import type { QueryState } from '@/shared/lib/toQueryState';
 import type { LatLng } from '@/shared/map/latLng';
-import { vehicleMarkerTone } from '@/shared/map/vehicleMarkerTone';
 import { Button } from '@/shared/ui/Button';
 import { Card } from '@/shared/ui/Card';
 import { KeyValue } from '@/shared/ui/KeyValue';
@@ -24,7 +23,7 @@ type VehicleLocationCardProps = {
   /** 위치를 받은 적 없으면 null */
   location: VehicleLocation | null;
   assignedEdgeId: string | null;
-  /** 지도 마커 색. 결과가 없으면 null */
+  /** 실패면 지도 마커에 빨간 테두리를 두른다. 결과가 없으면 null */
   lastResult: UpdateResult | null;
   /** Edge 목록. 받지 못했으면 지도에는 차량만 그린다 */
   edgeState: QueryState<readonly CdnEdgeStatus[]>;
@@ -39,7 +38,7 @@ export function VehicleLocationCard({
   edgeState,
   className,
 }: VehicleLocationCardProps) {
-  // 좌표 배열이 바뀌면 Leaflet 이 마커·선을 다시 놓으므로, 위치가 바뀔 때만 만든다
+  // 좌표 배열이 바뀌면 Leaflet 이 마커를 다시 놓으므로, 위치가 바뀔 때만 만든다
   const position = useMemo<LatLng | null>(
     () => (location === null ? null : [location.latitude, location.longitude]),
     [location],
@@ -79,7 +78,7 @@ export function VehicleLocationCard({
       ) : (
         <VehicleMiniMap
           position={position}
-          tone={vehicleMarkerTone(lastResult)}
+          lastResult={lastResult}
           assignedEdgeId={assignedEdgeId}
           edges={edges}
           nearestEdgeId={nearest?.edge.edgeId ?? null}

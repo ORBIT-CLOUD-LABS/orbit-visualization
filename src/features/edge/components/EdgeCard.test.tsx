@@ -7,7 +7,7 @@ import { EdgeCard } from './EdgeCard';
 
 describe('EdgeCard', () => {
   it('이름·id·정상 여부·좌표·배정 차량 수를 보여 준다', () => {
-    render(<EdgeCard edge={cdnEdgeStatusFixture({ assignedVehicles: 64 })} />);
+    render(<EdgeCard edge={cdnEdgeStatusFixture({ assignedVehicles: 64 })} color="edge-1" />);
 
     const card = screen.getByRole('region', { name: '서울' });
     expect(card).toHaveTextContent('edge-seoul');
@@ -16,8 +16,15 @@ describe('EdgeCard', () => {
     expect(within(card).getByText('64대')).toBeInTheDocument();
   });
 
+  it('이름 앞에 지도 마커와 같은 Edge 구분색을 붙인다', () => {
+    render(<EdgeCard edge={cdnEdgeStatusFixture()} color="edge-3" />);
+
+    const heading = screen.getByRole('heading', { name: '서울' });
+    expect(heading.querySelector('[data-edge-color]')).toHaveAttribute('data-edge-color', 'edge-3');
+  });
+
   it('장애 Edge 는 장애 배지를 단다', () => {
-    render(<EdgeCard edge={cdnEdgeStatusFixture({ healthy: false })} />);
+    render(<EdgeCard edge={cdnEdgeStatusFixture({ healthy: false })} color="edge-1" />);
 
     expect(screen.getByText('장애')).toBeInTheDocument();
   });
@@ -31,6 +38,7 @@ describe('EdgeCard', () => {
             { campaignId: 7, succeeded: 40, failed: 2 },
           ],
         })}
+        color="edge-1"
       />,
     );
 
@@ -40,7 +48,7 @@ describe('EdgeCard', () => {
   });
 
   it('다운로드 기록이 없으면 표 대신 안내를 보여 준다', () => {
-    render(<EdgeCard edge={cdnEdgeStatusFixture({ downloads: [] })} />);
+    render(<EdgeCard edge={cdnEdgeStatusFixture({ downloads: [] })} color="edge-1" />);
 
     expect(screen.queryByRole('table')).not.toBeInTheDocument();
     expect(screen.getByText('이 Edge에서 받은 다운로드 기록이 없습니다')).toBeInTheDocument();

@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 
+import { edgeColorsById } from '@/shared/cdnEdge/edgeColor';
 import { useCdnEdges } from '@/shared/cdnEdge/useCdnEdges';
 import { toQueryState, type QueryState } from '@/shared/lib/toQueryState';
 import { Topbar } from '@/shared/ui/Topbar';
@@ -28,6 +29,8 @@ export function DashboardPage() {
     () => (vehicles === undefined ? null : countVehicleResults(vehicles)),
     [vehicles],
   );
+  const edges = cdnEdgesQuery.data;
+  const edgeColors = useMemo(() => edgeColorsById(edges ?? []), [edges]);
 
   const snapshotState = toQueryState(query);
   const vehicleState: QueryState<readonly VehicleStatus[]> =
@@ -68,7 +71,7 @@ export function DashboardPage() {
             </div>
           )}
         </div>
-        <VehicleListCard state={vehicleState} />
+        <VehicleListCard state={vehicleState} edgeColors={edgeColors} />
       </div>
     </>
   );

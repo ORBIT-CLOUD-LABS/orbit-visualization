@@ -1,4 +1,5 @@
 import type { CdnEdgeStatus } from '@/shared/cdnEdge/cdnEdgeSchema';
+import { withEdgeColors } from '@/shared/cdnEdge/edgeColor';
 import { EmptyState } from '@/shared/ui/EmptyState';
 import { LoadErrorAlert } from '@/shared/ui/LoadErrorAlert';
 import { LoadingRows } from '@/shared/ui/LoadingRows';
@@ -57,8 +58,8 @@ export function EdgeCardList({
     }
     return (
       <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
-        {edges.map((edge) => (
-          <EdgeCard key={edge.edgeId} edge={edge} />
+        {withEdgeColors(edges).map(({ edge, color }) => (
+          <EdgeCard key={edge.edgeId} edge={edge} color={color} />
         ))}
       </div>
     );

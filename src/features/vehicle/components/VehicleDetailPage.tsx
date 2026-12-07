@@ -1,7 +1,9 @@
+import { useMemo } from 'react';
 import { Link, useParams } from 'react-router';
 
 import { ApiError } from '@/shared/api/ApiError';
 import { errorCodeOf } from '@/shared/api/errorCodeOf';
+import { edgeColorsById } from '@/shared/cdnEdge/edgeColor';
 import { useCdnEdges } from '@/shared/cdnEdge/useCdnEdges';
 import { ROUTES } from '@/shared/config/routes';
 import { toQueryState } from '@/shared/lib/toQueryState';
@@ -34,6 +36,7 @@ export function VehicleDetailPage() {
   const detail = useVehicleDetail(vehicleId);
   const history = useVehicleUpdateHistory(vehicleId);
   const edges = useCdnEdges();
+  const edgeColors = useMemo(() => edgeColorsById(edges.data ?? []), [edges.data]);
   const isNotFound =
     vehicleId === null || (detail.error instanceof ApiError && detail.error.status === NOT_FOUND);
 
@@ -95,6 +98,7 @@ export function VehicleDetailPage() {
           <>
             <VehicleSummaryCard
               vehicle={vehicle}
+              edgeColors={edgeColors}
               isRefreshing={detail.isFetching || history.isFetching}
               onRefresh={handleRefresh}
             />

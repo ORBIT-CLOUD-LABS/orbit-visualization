@@ -34,6 +34,12 @@ export const THEME_COLORS = [
   'info',
   'info-soft',
   'neutral',
+  'edge-1',
+  'edge-2',
+  'edge-3',
+  'edge-4',
+  'edge-5',
+  'edge-6',
 ] as const;
 
 export const THEME_TEXT_SIZES = [
@@ -50,6 +56,9 @@ export const THEME_TEXT_SIZES = [
 
 export const THEME_RADII = ['xs', 'sm', 'md', 'lg', 'xl', '2xl', 'full'] as const;
 
+// 기본 4px 단위에 더한 이름 붙은 간격(크기) 토큰
+export const THEME_SPACINGS = ['map-expanded'] as const;
+
 // @theme 과 상관없이 Tailwind 가 늘 제공하는 색 키워드
 const BUILTIN_COLORS = ['transparent', 'current', 'inherit'] as const;
 
@@ -60,6 +69,12 @@ const twMerge = extendTailwindMerge({
       color: [...THEME_COLORS, ...BUILTIN_COLORS],
       text: [...THEME_TEXT_SIZES],
       radius: [...THEME_RADII],
+    },
+  },
+  // 간격은 기본 숫자 단위(h-4 등)를 그대로 두고 이름 붙은 토큰만 더한다
+  extend: {
+    theme: {
+      spacing: [...THEME_SPACINGS],
     },
   },
 });

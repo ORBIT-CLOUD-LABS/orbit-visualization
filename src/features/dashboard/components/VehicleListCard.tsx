@@ -1,5 +1,6 @@
 import { useId, useMemo, useState } from 'react';
 
+import type { EdgeColor } from '@/shared/cdnEdge/edgeColor';
 import { formatPageSummary } from '@/shared/lib/formatPageSummary';
 import type { QueryState } from '@/shared/lib/toQueryState';
 import { usePagination } from '@/shared/lib/usePagination';
@@ -26,9 +27,11 @@ const NO_VEHICLES: readonly VehicleStatus[] = [];
 
 type VehicleListCardProps = {
   state: QueryState<readonly VehicleStatus[]>;
+  /** 배정 Edge 칸에 붙일 Edge 구분색. Edge 를 받지 못했으면 빈 Map 이라 id 만 보여 준다 */
+  edgeColors: ReadonlyMap<string, EdgeColor>;
 };
 
-export function VehicleListCard({ state }: VehicleListCardProps) {
+export function VehicleListCard({ state, edgeColors }: VehicleListCardProps) {
   const headingId = useId();
   const [filter, setFilter] = useState<VehicleFilter>(EMPTY_VEHICLE_FILTER);
   const vehicles = state.status === 'success' ? state.data : NO_VEHICLES;
@@ -80,7 +83,11 @@ export function VehicleListCard({ state }: VehicleListCardProps) {
     }
     return (
       <>
-        <VehicleTable vehicles={pagination.pageItems} labelledBy={headingId} />
+        <VehicleTable
+          vehicles={pagination.pageItems}
+          edgeColors={edgeColors}
+          labelledBy={headingId}
+        />
         <Pagination
           page={pagination.page}
           pageCount={pagination.pageCount}
