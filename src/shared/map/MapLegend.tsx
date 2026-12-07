@@ -1,15 +1,29 @@
 import { cn } from '@/shared/lib/cn';
 
 const SHAPE_CLASS = {
-  /** 마커 */
+  /** Edge 마커 */
+  square: 'size-2',
+  /** 차량 마커 */
   dot: 'size-2 rounded-full',
 } as const;
 
+/** 항목 이름 앞에 그리는 견본. 마커 모양이거나, 라벨 같은 글자 견본이다 */
+export type MapLegendSwatch =
+  | {
+      shape: keyof typeof SHAPE_CLASS;
+      /** 색 클래스 (bg-*, ring-* 등) */
+      colorClass: string;
+    }
+  | {
+      shape: 'text';
+      text: string;
+      /** 글자 색 클래스 (text-*) */
+      colorClass: string;
+    };
+
 export type MapLegendItem = {
   label: string;
-  shape: keyof typeof SHAPE_CLASS;
-  /** 색 클래스 (bg-*) */
-  colorClass: string;
+  swatches: readonly MapLegendSwatch[];
 };
 
 type MapLegendProps = {
@@ -17,7 +31,14 @@ type MapLegendProps = {
   className?: string;
 };
 
-/** 지도 마커 색 범례 */
+function Swatch({ swatch }: { swatch: MapLegendSwatch }) {
+  if (swatch.shape === 'text') {
+    return <span className={swatch.colorClass}>{swatch.text}</span>;
+  }
+  return <span className={cn(SHAPE_CLASS[swatch.shape], swatch.colorClass)} />;
+}
+
+/** 지도 마커 모양·색 범례. 견본은 화면 읽기 도구에 숨기고 항목 이름만 읽게 한다 */
 export function MapLegend({ items, className }: MapLegendProps) {
   return (
     <ul
@@ -28,8 +49,16 @@ export function MapLegend({ items, className }: MapLegendProps) {
       )}
     >
       {items.map((item) => (
-        <li key={item.label} className="flex items-center gap-1">
-          <span aria-hidden="true" className={cn(SHAPE_CLASS[item.shape], item.colorClass)} />
+        <li key={item.label} className="flex items-center gap-1.5">
+          {item.swatches.length > 0 && (
+            <span aria-hidden="true" className="flex items-center gap-0.5">
+              {item.swatches.map((swatch, index) => (
+                // 견본 순서는 항목마다 고정이라 순서를 key 로 쓴다
+                // eslint-disable-next-line react/no-array-index-key
+                <Swatch key={index} swatch={swatch} />
+              ))}
+            </span>
+          )}
           {item.label}
         </li>
       ))}

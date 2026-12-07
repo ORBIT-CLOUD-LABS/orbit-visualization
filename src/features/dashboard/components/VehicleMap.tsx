@@ -7,6 +7,7 @@ import { BaseMap } from '@/shared/map/BaseMap';
 import { CdnEdgeLayer } from '@/shared/map/CdnEdgeLayer';
 import { computeMapBounds } from '@/shared/map/computeMapBounds';
 import { vehicleMarkerStyle } from '@/shared/map/createMapPathStyles';
+import { edgeLegendItems } from '@/shared/map/edgeLegendItems';
 import { FitBoundsOnce } from '@/shared/map/FitBoundsOnce';
 import type { LatLng } from '@/shared/map/latLng';
 import { MapEmptyNotice } from '@/shared/map/MapEmptyNotice';
@@ -15,17 +16,18 @@ import { MapPane } from '@/shared/map/MapPane';
 import { MapPopup } from '@/shared/map/MapPopup';
 import { MarkerClusterLayer } from '@/shared/map/MarkerClusterLayer';
 import { useMapPathStyles } from '@/shared/map/useMapPathStyles';
-import { TONE_CLASS } from '@/shared/ui/toneClass';
 
 import type { VehicleMarker } from '../lib/toVehicleMarkers';
 
 import { VehicleMarkerPopup } from './VehicleMarkerPopup';
 
-const LEGEND_ITEMS: readonly MapLegendItem[] = [
-  { label: 'Edge', shape: 'dot', colorClass: 'bg-primary' },
-  { label: '차량(정상)', shape: 'dot', colorClass: TONE_CLASS.success.dot },
-  { label: '차량(실패)', shape: 'dot', colorClass: TONE_CLASS.danger.dot },
-  { label: '차량(결과 없음)', shape: 'dot', colorClass: TONE_CLASS.neutral.dot },
+// Edge 별 항목 뒤에 붙인다. 지도 마커와 같은 색·테두리로 그린다 (createMapPathStyles)
+const VEHICLE_LEGEND_ITEMS: readonly MapLegendItem[] = [
+  { label: '미배정 차량', swatches: [{ shape: 'dot', colorClass: 'bg-neutral' }] },
+  {
+    label: '업데이트 실패',
+    swatches: [{ shape: 'dot', colorClass: 'bg-neutral ring-2 ring-danger' }],
+  },
 ];
 
 function formatClusterLabel(count: number) {
@@ -43,6 +45,10 @@ type VehicleMapProps = {
 export function VehicleMap({ markers, edges, isReadyToFit }: VehicleMapProps) {
   const styles = useMapPathStyles();
   const edgeColors = useMemo(() => edgeColorsById(edges), [edges]);
+  const legendItems = useMemo(
+    () => [...edgeLegendItems(edges, { withVehicle: true }), ...VEHICLE_LEGEND_ITEMS],
+    [edges],
+  );
   const getBounds = useCallback(
     () =>
       computeMapBounds([
@@ -59,7 +65,7 @@ export function VehicleMap({ markers, edges, isReadyToFit }: VehicleMapProps) {
       overlay={
         <>
           {markers.length === 0 && <MapEmptyNotice>위치를 보낸 차량이 없습니다</MapEmptyNotice>}
-          <MapLegend items={LEGEND_ITEMS} className="absolute bottom-3 left-3 z-1000" />
+          <MapLegend items={legendItems} className="absolute bottom-3 left-3 z-1000" />
         </>
       }
     >

@@ -8,14 +8,36 @@ describe('MapLegend', () => {
     render(
       <MapLegend
         items={[
-          { label: 'Edge', shape: 'dot', colorClass: 'bg-primary' },
-          { label: '차량(실패)', shape: 'dot', colorClass: 'bg-danger' },
+          {
+            label: '서울',
+            swatches: [
+              { shape: 'square', colorClass: 'bg-edge-1' },
+              { shape: 'dot', colorClass: 'bg-edge-1' },
+            ],
+          },
+          { label: '미배정 차량', swatches: [{ shape: 'dot', colorClass: 'bg-neutral' }] },
         ]}
       />,
     );
 
     const legend = screen.getByRole('list', { name: '지도 범례' });
     const items = within(legend).getAllByRole('listitem');
-    expect(items.map((item) => item.textContent)).toEqual(['Edge', '차량(실패)']);
+    expect(items.map((item) => item.textContent)).toEqual(['서울', '미배정 차량']);
+  });
+
+  it('글자 견본은 보여 주되 화면 읽기 도구에는 항목 이름만 읽게 한다', () => {
+    render(
+      <MapLegend
+        items={[
+          {
+            label: '장애 Edge',
+            swatches: [{ shape: 'text', text: '이름 (장애)', colorClass: 'text-danger' }],
+          },
+        ]}
+      />,
+    );
+
+    expect(screen.getByText('이름 (장애)').parentElement).toHaveAttribute('aria-hidden', 'true');
+    expect(screen.getByRole('listitem')).toHaveTextContent('이름 (장애)장애 Edge');
   });
 });
