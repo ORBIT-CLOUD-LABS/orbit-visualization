@@ -68,6 +68,17 @@ describe('ArtifactDetailPage', () => {
     ).toHaveAttribute('href', '/campaigns/7');
   });
 
+  it('일시 중지한 캠페인도 상태와 함께 보여 준다', async () => {
+    respondWithCampaigns([{ ...campaign(7, '1.1.0'), status: 'PAUSED' }]);
+    renderPage();
+
+    const campaigns = await screen.findByRole('region', { name: '이 파일을 쓰는 캠페인' });
+    const rows = await within(campaigns).findAllByRole('row');
+    expect(rows).toHaveLength(2);
+    expect(rows[1]).toHaveTextContent('MODEL-A 1.1.0 배포');
+    expect(rows[1]).toHaveTextContent('PAUSED');
+  });
+
   it('캠페인이 없으면 빈 상태를 보여 준다', async () => {
     respondWithCampaigns([campaign(5, '1.0.9')]);
     renderPage();

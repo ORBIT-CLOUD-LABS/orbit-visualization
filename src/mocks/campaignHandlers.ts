@@ -16,6 +16,16 @@ export const campaignFixtures = [
     createdAt: '2026-10-27T09:00:00Z',
   },
   {
+    campaignId: 6,
+    name: 'MODEL-A 1.0.9 핫픽스',
+    model: 'MODEL-A',
+    targetVersion: '1.0.9',
+    status: 'PAUSED',
+    startAt: '2026-10-20T00:00:00Z',
+    endAt: '2026-11-20T00:00:00Z',
+    createdAt: '2026-10-19T09:00:00Z',
+  },
+  {
     campaignId: 5,
     name: 'MODEL-B 2.0.1 배포',
     model: 'MODEL-B',

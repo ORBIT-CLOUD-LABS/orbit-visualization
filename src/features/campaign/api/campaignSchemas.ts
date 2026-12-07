@@ -1,8 +1,6 @@
 import { z } from 'zod';
 
-export const CAMPAIGN_STATUSES = ['ACTIVE', 'INACTIVE'] as const;
-
-const campaignStatusSchema = z.enum(CAMPAIGN_STATUSES);
+import { campaignStatusSchema } from '@/shared/campaign/campaignStatus';
 
 // 서버 CampaignSummaryResponse. 목록 한 항목
 export const campaignSummarySchema = z.object({
@@ -147,7 +145,6 @@ export const rolloutOptionsSchema = z.object({
   }),
 });
 
-export type CampaignStatus = z.output<typeof campaignStatusSchema>;
 export type CampaignSummary = z.output<typeof campaignSummarySchema>;
 export type CampaignDetail = z.output<typeof campaignDetailSchema>;
 export type CampaignRollout = z.output<typeof campaignRolloutSchema>;

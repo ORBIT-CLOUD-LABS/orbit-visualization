@@ -1,8 +1,8 @@
 import { Link } from 'react-router';
 
+import { CampaignStatusBadge } from '@/shared/campaign/CampaignStatusBadge';
 import { routePaths } from '@/shared/config/routes';
 import { formatDate } from '@/shared/lib/formatDateTime';
-import { Badge, type BadgeTone } from '@/shared/ui/Badge';
 import { buttonClassName } from '@/shared/ui/buttonClassName';
 import { Card } from '@/shared/ui/Card';
 import { EmptyState } from '@/shared/ui/EmptyState';
@@ -13,13 +13,7 @@ import {
   TABLE_TEXT_CELL as TEXT_CELL,
 } from '@/shared/ui/tableClassNames';
 
-import type { ArtifactCampaign } from '../api/getModelCampaigns';
 import { useArtifactCampaigns } from '../hooks/useArtifactCampaigns';
-
-const STATUS_TONE: Record<ArtifactCampaign['status'], BadgeTone> = {
-  ACTIVE: 'info',
-  INACTIVE: 'neutral',
-};
 
 type ArtifactCampaignsCardProps = {
   model: string;
@@ -72,7 +66,7 @@ export function ArtifactCampaignsCard({ model, version }: ArtifactCampaignsCardP
                 <td className={CELL}>{campaign.campaignId}</td>
                 <td className={TEXT_CELL}>{campaign.name}</td>
                 <td className="h-12 px-4">
-                  <Badge tone={STATUS_TONE[campaign.status]}>{campaign.status}</Badge>
+                  <CampaignStatusBadge status={campaign.status} />
                 </td>
                 <td className={CELL}>
                   {formatDate(campaign.startAt)} ~ {formatDate(campaign.endAt)}

@@ -14,7 +14,7 @@ const REJECTIONS = [
   },
   {
     title: '같은 캠페인이 이미 있을 때',
-    description: '같은 대상 조건·목표 버전으로 진행 중인 캠페인이 이미 있는 경우',
+    description: '같은 대상 조건·목표 버전으로 진행 중이거나 일시 중지한 캠페인이 이미 있는 경우',
   },
 ] as const;
 

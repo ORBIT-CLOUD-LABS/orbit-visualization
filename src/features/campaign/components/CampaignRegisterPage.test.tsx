@@ -226,7 +226,7 @@ describe('CampaignRegisterPage', () => {
     );
   });
 
-  it('같은 활성 캠페인이 있으면(409) 안내 문구를 보여 주고 code 는 드러내지 않는다', async () => {
+  it('같은 활성·일시 중지 캠페인이 있으면(409) 안내 문구를 보여 주고 code 는 드러내지 않는다', async () => {
     const user = userEvent.setup();
     server.use(
       http.post(REGISTER_PATH, () =>
@@ -239,7 +239,9 @@ describe('CampaignRegisterPage', () => {
     await user.click(screen.getByRole('button', { name: '캠페인 등록' }));
 
     const alert = await screen.findByRole('alert');
-    expect(alert).toHaveTextContent('같은 대상 조건과 목표 버전의 활성 캠페인이 이미 있습니다');
+    expect(alert).toHaveTextContent(
+      '같은 대상 조건과 목표 버전의 활성·일시 중지 캠페인이 이미 있습니다',
+    );
     expect(alert).toHaveTextContent(
       '기존 캠페인을 비활성화하거나 대상 조건·목표 버전을 바꿔 주세요',
     );

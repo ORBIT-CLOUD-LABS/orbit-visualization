@@ -38,10 +38,10 @@ describe('CampaignListPage', () => {
     expect(rows[1]).toHaveTextContent('ACTIVE');
     expect(rows[1]).toHaveTextContent('2026-10-28 ~ 2026-11-28');
     expect(rows[1]).toHaveTextContent('2026-10-27');
-    expect(screen.getByText('전체 캠페인').nextElementSibling).toHaveTextContent('2');
-    expect(screen.getByText('INACTIVE', { selector: 'p' }).nextElementSibling).toHaveTextContent(
-      '1',
-    );
+    expect(screen.getByText('전체 캠페인').nextElementSibling).toHaveTextContent('3');
+    for (const status of ['ACTIVE', 'PAUSED', 'INACTIVE']) {
+      expect(screen.getByText(status, { selector: 'p' }).nextElementSibling).toHaveTextContent('1');
+    }
     expect(screen.getByRole('link', { name: '+ 캠페인 등록' })).toHaveAttribute(
       'href',
       '/campaigns/new',
@@ -72,6 +72,18 @@ describe('CampaignListPage', () => {
 
     expect(screen.getByText('3개 중 1–3 · 1 / 1 페이지')).toBeInTheDocument();
     expect(within(screen.getByRole('table')).getAllByRole('row')).toHaveLength(4);
+  });
+
+  it('일시 중지 상태로 거를 수 있다', async () => {
+    const user = userEvent.setup();
+    renderPage();
+
+    await user.selectOptions(await screen.findByRole('combobox', { name: '상태' }), 'PAUSED');
+
+    const rows = within(screen.getByRole('table')).getAllByRole('row');
+    expect(rows).toHaveLength(2);
+    expect(rows[1]).toHaveTextContent('MODEL-A 1.0.9 핫픽스');
+    expect(rows[1]).toHaveTextContent('PAUSED');
   });
 
   it('필터 조건에 맞는 캠페인이 없으면 알려 준다', async () => {
