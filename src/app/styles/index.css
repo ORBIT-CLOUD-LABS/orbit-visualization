@@ -2,7 +2,8 @@
 
 /* 디자인 토큰. 값의 원본은 Figma `Front 화면` 의 Color·Radius 변수와 화면의 글자 크기다.
    기본 팔레트·글자 크기·모서리는 지우고 여기 정의한 토큰만 쓴다. (docs/styling.md)
-   간격은 Tailwind 기본 4px 단위(p-0.5 = 2px … p-15 = 60px)가 Figma Spacing 변수(2~60px)를 그대로 덮으므로 따로 두지 않는다. */
+   간격은 Tailwind 기본 4px 단위(p-0.5 = 2px … p-15 = 60px)가 Figma Spacing 변수(2~60px)를 그대로 덮으므로 따로 두지 않는다.
+   단, 화면 크기를 따라 바뀌는 크기처럼 4px 단위로 쓸 수 없는 값만 이름 붙은 간격 토큰으로 둔다. */
 @theme {
   --color-*: initial;
 
@@ -82,6 +83,9 @@
   --text-2xl--line-height: 30px;
   --text-3xl: 24px;
   --text-3xl--line-height: 32px;
+
+  /* 크게 보기로 펼친 지도 높이. 화면 높이를 따라 아래로 늘리고, 작은 화면에서도 Figma 의 펼친 높이(560px)보다 줄지 않는다 */
+  --spacing-map-expanded: max(35rem, 75dvh);
 
   /* 격자 열. grid-cols-2 는 minmax(0, 1fr) 라 내용 폭으로 크기를 정하는 곳(지도 팝업)에서는 칸이 좁아진다 */
   --grid-template-columns-label-value: auto auto;
