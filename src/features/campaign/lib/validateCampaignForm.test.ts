@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import type { CampaignFormValues } from './campaignFormSchema';
 import { validateCampaignForm } from './validateCampaignForm';
@@ -22,7 +22,11 @@ function errorsOf(values: Partial<CampaignFormValues>) {
 }
 
 describe('validateCampaignForm', () => {
-  it('고른 파일의 차종·버전과 UTC 시각으로 요청 값을 만든다', () => {
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
+  it('고른 파일의 차종·버전과 브라우저 시간대로 읽은 시각으로 요청 값을 만든다', () => {
     expect(validateCampaignForm(valid)).toEqual({
       success: true,
       input: {
@@ -36,9 +40,19 @@ describe('validateCampaignForm', () => {
           currentVersionMin: '1.0.0',
           currentVersionMax: null,
         },
-        startAt: '2026-10-28T00:00:00.000Z',
-        endAt: '2026-11-28T00:00:00.000Z',
+        startAt: new Date(2026, 9, 28, 0, 0).toISOString(),
+        endAt: new Date(2026, 10, 28, 0, 0).toISOString(),
       },
+    });
+  });
+
+  it('입력한 일시를 브라우저 시간대로 읽어 UTC 로 보낸다', () => {
+    vi.stubEnv('TZ', 'Asia/Seoul');
+    const result = validateCampaignForm(valid);
+
+    expect(result.success && result.input).toMatchObject({
+      startAt: '2026-10-27T15:00:00.000Z',
+      endAt: '2026-11-27T15:00:00.000Z',
     });
   });
 
@@ -76,6 +90,16 @@ describe('validateCampaignForm', () => {
       name: '캠페인 이름을 입력하세요',
       endAt: '종료 일시는 시작 일시보다 늦어야 합니다',
     });
+  });
+
+  it('없는 날짜는 다른 날로 옮기지 않고 거절한다', () => {
+    expect(errorsOf({ startAt: '2026-02-30T00:00' }).startAt).toBe('날짜와 시각을 모두 입력하세요');
+  });
+
+  it('서머타임으로 건너뛴 시각은 거절한다', () => {
+    vi.stubEnv('TZ', 'America/New_York');
+
+    expect(errorsOf({ startAt: '2026-03-08T02:30' }).startAt).toBe('날짜와 시각을 모두 입력하세요');
   });
 
   it('HW 버전·지역은 50자까지 받는다', () => {

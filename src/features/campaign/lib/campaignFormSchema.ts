@@ -1,5 +1,7 @@
 import { z } from 'zod';
 
+import { formatDateTimeLocalValue } from '@/shared/lib/formatDateTime';
+
 import type { ArtifactOption } from '../api/campaignSchemas';
 
 const MAX_NAME_LENGTH = 100;
@@ -9,13 +11,16 @@ const VERSION_PATTERN = /^\d{1,9}(\.\d{1,9})*$/;
 // <input type="datetime-local"> 값. 초는 받지 않는다
 const DATE_TIME_PATTERN = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/;
 
-/** datetime-local 값을 UTC 시각으로 읽는다. 화면은 UTC 로 입력받는다 */
-function utcDateTimeToIso(value: string): string {
-  return new Date(`${value}:00Z`).toISOString();
-}
-
-function isValidDateTime(value: string): boolean {
-  return DATE_TIME_PATTERN.test(value) && !Number.isNaN(Date.parse(`${value}:00Z`));
+/**
+ * datetime-local 값을 브라우저 시간대의 시각으로 읽는다.
+ * Date 는 없는 날짜(2월 30일)나 서머타임으로 건너뛴 시각을 다른 시각으로 옮겨 읽으므로,
+ * 읽은 시각을 다시 쓴 값이 입력과 같을 때만 받는다
+ */
+function parseLocalDateTime(value: string): Date | null {
+  if (!DATE_TIME_PATTERN.test(value)) return null;
+  // 오프셋 없는 날짜·시각 문자열은 브라우저 시간대로 읽힌다
+  const date = new Date(value);
+  return formatDateTimeLocalValue(date) === value ? date : null;
 }
 
 const versionBoundSchema = z
@@ -35,8 +40,15 @@ function dateTimeSchema(emptyMessage: string) {
   return z
     .string()
     .min(1, emptyMessage)
-    .refine(isValidDateTime, '날짜와 시각을 모두 입력하세요')
-    .transform(utcDateTimeToIso);
+    .transform((value, ctx) => {
+      const date = parseLocalDateTime(value);
+      if (date === null) {
+        ctx.issues.push({ code: 'custom', message: '날짜와 시각을 모두 입력하세요', input: value });
+        return z.NEVER;
+      }
+      // 서버는 UTC ISO 로 받는다
+      return date.toISOString();
+    });
 }
 
 /**

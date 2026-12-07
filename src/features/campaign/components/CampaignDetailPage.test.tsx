@@ -7,6 +7,7 @@ import { failure, success } from '@/mocks/apiEnvelope';
 import { campaignDetailFixture, campaignStatsFixture } from '@/mocks/campaignHandlers';
 import { CDN_EDGES_URL, cdnEdgesResponse, cdnEdgeStatusFixture } from '@/mocks/cdnEdgeHandlers';
 import { server } from '@/mocks/server';
+import { formatDateTime } from '@/shared/lib/formatDateTime';
 
 import { renderCampaignRoute } from '../test/renderCampaignRoute';
 import { CampaignDetailPage } from './CampaignDetailPage';
@@ -41,8 +42,11 @@ describe('CampaignDetailPage', () => {
     expect(info).toHaveTextContent('#12 · MODEL-A 1.1.0');
     expect(info).toHaveTextContent('HW1, HW2');
     expect(info).toHaveTextContent('1.0.0 ~ 1.0.9');
-    expect(info).toHaveTextContent('2026-10-28 00:00 ~ 2026-11-28 00:00 (UTC)');
-    expect(info).toHaveTextContent('2026-10-27 09:00');
+    expect(info).toHaveTextContent(
+      `${formatDateTime(campaignDetailFixture.startAt)} ~ ${formatDateTime(campaignDetailFixture.endAt)}`,
+    );
+    expect(info).toHaveTextContent(formatDateTime(campaignDetailFixture.createdAt));
+    expect(info).not.toHaveTextContent('UTC');
     expect(within(info).getByRole('link', { name: '파일 #12 보기' })).toHaveAttribute(
       'href',
       '/artifacts/12',
