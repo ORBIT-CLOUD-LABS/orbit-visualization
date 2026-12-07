@@ -24,7 +24,7 @@ type EdgeDownloadsCardProps = {
 export function EdgeDownloadsCard({ campaignId, edges }: EdgeDownloadsCardProps) {
   function renderContent() {
     if (edges.status === 'pending') {
-      return <LoadingRows label="Edge별 다운로드를 불러오는 중" />;
+      return <LoadingRows label="Edge별 다운로드를 불러오는 중입니다" />;
     }
     if (edges.status === 'error') {
       return (
