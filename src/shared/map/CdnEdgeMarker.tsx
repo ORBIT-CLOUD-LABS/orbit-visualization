@@ -1,10 +1,11 @@
 import type { PathOptions } from 'leaflet';
 import { useMemo, type ReactElement } from 'react';
-import { CircleMarker, Popup, Tooltip } from 'react-leaflet';
+import { CircleMarker, Tooltip } from 'react-leaflet';
 
 import type { CdnEdgeStatus } from '@/shared/cdnEdge/cdnEdgeSchema';
 
 import type { LatLng } from './latLng';
+import { MapPopup } from './MapPopup';
 
 // leaflet.css 는 layer 밖이라 Tailwind 유틸리티보다 우선한다. 같은 요소의 색은 ! 로 덮는다
 const EDGE_LABEL_CLASS = {
@@ -30,9 +31,11 @@ export function CdnEdgeMarker({ edge, pathStyles, popup }: CdnEdgeMarkerProps) {
 
   return (
     <CircleMarker center={position} radius={9} pathOptions={pathStyles[health]}>
-      {/* Leaflet 은 툴팁 className 을 처음에만 붙이므로 상태가 바뀌면 툴팁만 새로 만든다 */}
+      {/* Leaflet 은 툴팁 className 을 처음에만 붙이므로 상태가 바뀌면 툴팁만 새로 만든다.
+          차량 묶음 아이콘에 가리지 않게 기본 툴팁 pane 에 둔다 (MapPopup 참고) */}
       <Tooltip
         key={health}
+        pane="tooltipPane"
         permanent
         direction="bottom"
         offset={[0, 10]}
@@ -40,7 +43,7 @@ export function CdnEdgeMarker({ edge, pathStyles, popup }: CdnEdgeMarkerProps) {
       >
         {edge.healthy ? edge.name : `${edge.name} (장애)`}
       </Tooltip>
-      {popup !== undefined && <Popup>{popup}</Popup>}
+      {popup !== undefined && <MapPopup>{popup}</MapPopup>}
     </CircleMarker>
   );
 }

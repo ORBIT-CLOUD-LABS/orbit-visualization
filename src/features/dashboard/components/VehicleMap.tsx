@@ -1,5 +1,5 @@
 import { useCallback, useMemo } from 'react';
-import { CircleMarker, Polyline, Popup } from 'react-leaflet';
+import { CircleMarker, Polyline } from 'react-leaflet';
 
 import type { CdnEdgeStatus } from '@/shared/cdnEdge/cdnEdgeSchema';
 import { BaseMap } from '@/shared/map/BaseMap';
@@ -10,6 +10,7 @@ import type { LatLng } from '@/shared/map/latLng';
 import { MapEmptyNotice } from '@/shared/map/MapEmptyNotice';
 import { MapLegend, type MapLegendItem } from '@/shared/map/MapLegend';
 import { MapPane } from '@/shared/map/MapPane';
+import { MapPopup } from '@/shared/map/MapPopup';
 import { MarkerClusterLayer } from '@/shared/map/MarkerClusterLayer';
 import { useMapPathStyles } from '@/shared/map/useMapPathStyles';
 import { TONE_CLASS } from '@/shared/ui/toneClass';
@@ -99,9 +100,9 @@ export function VehicleMap({ markers, edges, isReadyToFit }: VehicleMapProps) {
               radius={4}
               pathOptions={styles.vehicle[marker.tone]}
             >
-              <Popup>
+              <MapPopup>
                 <VehicleMarkerPopup marker={marker} />
-              </Popup>
+              </MapPopup>
             </CircleMarker>
           ))}
         </MarkerClusterLayer>
