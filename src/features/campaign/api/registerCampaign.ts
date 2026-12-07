@@ -48,7 +48,7 @@ export type RegisterCampaignInput = {
 
 /**
  * 캠페인을 등록한다. 등록 즉시 활성 상태가 된다.
- * @throws 같은 대상 조건·파일의 활성 캠페인이 있으면 ApiError(409, ACTIVE_CAMPAIGN_EXISTS)
+ * @throws 같은 대상 조건·파일의 활성·일시 중지 캠페인이 있으면 ApiError(409, ACTIVE_CAMPAIGN_EXISTS)
  */
 export async function registerCampaign(
   input: RegisterCampaignInput,
