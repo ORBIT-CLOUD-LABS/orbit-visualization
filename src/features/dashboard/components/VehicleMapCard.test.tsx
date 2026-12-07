@@ -85,6 +85,31 @@ describe('VehicleMapCard', () => {
     ).toBeInTheDocument();
   });
 
+  it('차량 팝업에 배정 Edge 와 실제로 파일을 받은 Edge 를 보여 준다', () => {
+    render(
+      card({
+        vehicleState: {
+          status: 'success',
+          data: [
+            vehicleStatusFixture({
+              vehicleId: 'VH-0001',
+              location: { latitude: 35.1, longitude: 129, updatedAt: LOCATED_AT },
+              assignedEdgeId: 'edge-seoul',
+              downloadedEdgeId: 'edge-daejeon',
+            }),
+          ],
+        },
+      }),
+    );
+
+    const assigned = screen.getByText('edge-seoul');
+    expect(assigned.querySelector('[data-edge-color]')).toHaveAttribute(
+      'data-edge-color',
+      'edge-1',
+    );
+    expect(screen.getByText('edge-daejeon')).toBeInTheDocument();
+  });
+
   it('Edge 는 이름 라벨로 그리고 장애면 라벨에 알린다', () => {
     render(
       card({

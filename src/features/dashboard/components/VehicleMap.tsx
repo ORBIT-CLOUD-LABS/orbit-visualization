@@ -85,7 +85,14 @@ export function VehicleMap({ markers, edges, isReadyToFit }: VehicleMapProps) {
               )}
             >
               <MapPopup>
-                <VehicleMarkerPopup marker={marker} />
+                <VehicleMarkerPopup
+                  marker={marker}
+                  assignedEdgeColor={
+                    marker.assignedEdgeId === null
+                      ? undefined
+                      : edgeColors.get(marker.assignedEdgeId)
+                  }
+                />
               </MapPopup>
             </CircleMarker>
           ))}
