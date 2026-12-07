@@ -253,6 +253,30 @@ describe('CampaignDetailPage', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent('비활성화하지 못했습니다');
   });
 
+  it('일시 중지한 캠페인도 비활성화할 수 있다', async () => {
+    const user = userEvent.setup();
+    vi.spyOn(window, 'confirm').mockReturnValue(true);
+    let body: unknown;
+    server.use(
+      http.get(DETAIL_PATH, () =>
+        HttpResponse.json(success({ ...campaignDetailFixture, status: 'PAUSED' })),
+      ),
+      http.patch(DETAIL_PATH, async ({ request }) => {
+        body = await request.json();
+        return HttpResponse.json(success({ ...campaignDetailFixture, status: 'INACTIVE' }));
+      }),
+    );
+    renderPage();
+
+    await screen.findByRole('heading', { name: 'MODEL-A 1.1.0 배포' });
+    const info = screen.getByRole('region', { name: '캠페인 정보' });
+    expect(within(info).getByText('PAUSED')).toBeInTheDocument();
+    await user.click(within(info).getByRole('button', { name: '비활성화' }));
+
+    expect(await within(info).findByText('INACTIVE')).toBeInTheDocument();
+    expect(body).toEqual({ status: 'INACTIVE' });
+  });
+
   it('비활성 캠페인에는 비활성화 버튼이 없다', async () => {
     server.use(
       http.get(DETAIL_PATH, () =>

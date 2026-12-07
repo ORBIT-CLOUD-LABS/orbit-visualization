@@ -53,7 +53,7 @@ export function CampaignDetailPage() {
           <CampaignInfoCard
             campaign={campaign}
             action={
-              campaign.status === 'ACTIVE' && (
+              campaign.status !== 'INACTIVE' && (
                 <DeactivateCampaignButton campaignId={campaign.campaignId} />
               )
             }

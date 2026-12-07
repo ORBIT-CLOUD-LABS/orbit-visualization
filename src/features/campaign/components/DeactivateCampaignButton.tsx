@@ -2,7 +2,8 @@ import { Button } from '@/shared/ui/Button';
 
 import { useDeactivateCampaign } from '../hooks/useDeactivateCampaign';
 
-const CONFIRM_MESSAGE = '이 캠페인을 비활성화할까요? 배포가 중지되고 다시 활성화할 수 없습니다.';
+const CONFIRM_MESSAGE =
+  '이 캠페인을 비활성화할까요? 배포가 끝나고 다시 활성화하거나 재개할 수 없습니다.';
 
 type DeactivateCampaignButtonProps = {
   campaignId: number;
