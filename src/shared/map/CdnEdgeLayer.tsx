@@ -1,7 +1,7 @@
-import { useMemo, type ReactElement } from 'react';
+import type { ReactElement } from 'react';
 
 import type { CdnEdgeStatus } from '@/shared/cdnEdge/cdnEdgeSchema';
-import { EDGE_COLORS, edgeColorsById } from '@/shared/cdnEdge/edgeColor';
+import { withEdgeColors } from '@/shared/cdnEdge/edgeColor';
 
 import { CdnEdgeMarker } from './CdnEdgeMarker';
 import { MapPane } from './MapPane';
@@ -15,18 +15,10 @@ type CdnEdgeLayerProps = {
 
 /** 모든 Edge 마커를 차량 위 pane 에 Edge 구분색으로 그린다 */
 export function CdnEdgeLayer({ edges, renderPopup }: CdnEdgeLayerProps) {
-  const colors = useMemo(() => edgeColorsById(edges), [edges]);
-
   return (
     <MapPane layer="edges">
-      {edges.map((edge) => (
-        <CdnEdgeMarker
-          key={edge.edgeId}
-          edge={edge}
-          // 같은 목록으로 만든 색이라 늘 있다
-          color={colors.get(edge.edgeId) ?? EDGE_COLORS[0]}
-          popup={renderPopup?.(edge)}
-        />
+      {withEdgeColors(edges).map(({ edge, color }) => (
+        <CdnEdgeMarker key={edge.edgeId} edge={edge} color={color} popup={renderPopup?.(edge)} />
       ))}
     </MapPane>
   );

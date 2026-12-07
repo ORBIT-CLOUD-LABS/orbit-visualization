@@ -1,5 +1,5 @@
 import type { CdnEdgeStatus } from '@/shared/cdnEdge/cdnEdgeSchema';
-import { EDGE_COLOR_BG_CLASS, EDGE_COLORS, edgeColorsById } from '@/shared/cdnEdge/edgeColor';
+import { EDGE_COLOR_BG_CLASS, withEdgeColors } from '@/shared/cdnEdge/edgeColor';
 
 import type { MapLegendItem } from './MapLegend';
 
@@ -11,10 +11,8 @@ export function edgeLegendItems(
   edges: readonly CdnEdgeStatus[],
   { withVehicle }: { withVehicle: boolean },
 ): MapLegendItem[] {
-  const colors = edgeColorsById(edges);
-  return edges.map((edge) => {
-    // 같은 목록으로 만든 색이라 늘 있다
-    const colorClass = EDGE_COLOR_BG_CLASS[colors.get(edge.edgeId) ?? EDGE_COLORS[0]];
+  return withEdgeColors(edges).map(({ edge, color }) => {
+    const colorClass = EDGE_COLOR_BG_CLASS[color];
     return {
       label: edge.name,
       swatches: withVehicle

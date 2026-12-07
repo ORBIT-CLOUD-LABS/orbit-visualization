@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { cdnEdgeStatusFixture } from '@/mocks/cdnEdgeHandlers';
 
-import { EDGE_COLORS, edgeColorsById } from './edgeColor';
+import { EDGE_COLORS, edgeColorsById, withEdgeColors } from './edgeColor';
 
 function edges(count: number) {
   return Array.from({ length: count }, (_, index) =>
@@ -33,5 +33,16 @@ describe('edgeColorsById', () => {
 
   it('목록에 없는 Edge 는 색이 없다', () => {
     expect(edgeColorsById(edges(1)).get('edge-gone')).toBeUndefined();
+  });
+});
+
+describe('withEdgeColors', () => {
+  it('받은 순서대로 Edge 와 구분색을 함께 돌려준다', () => {
+    const [seoul, busan] = edges(2);
+
+    expect(withEdgeColors(edges(2))).toEqual([
+      { edge: seoul, color: 'edge-1' },
+      { edge: busan, color: 'edge-2' },
+    ]);
   });
 });
