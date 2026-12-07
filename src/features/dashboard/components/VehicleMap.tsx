@@ -1,10 +1,12 @@
-import { useCallback } from 'react';
+import { useCallback, useMemo } from 'react';
 import { CircleMarker } from 'react-leaflet';
 
 import type { CdnEdgeStatus } from '@/shared/cdnEdge/cdnEdgeSchema';
+import { edgeColorsById } from '@/shared/cdnEdge/edgeColor';
 import { BaseMap } from '@/shared/map/BaseMap';
 import { CdnEdgeLayer } from '@/shared/map/CdnEdgeLayer';
 import { computeMapBounds } from '@/shared/map/computeMapBounds';
+import { vehicleMarkerStyle } from '@/shared/map/createMapPathStyles';
 import { FitBoundsOnce } from '@/shared/map/FitBoundsOnce';
 import type { LatLng } from '@/shared/map/latLng';
 import { MapEmptyNotice } from '@/shared/map/MapEmptyNotice';
@@ -40,6 +42,7 @@ type VehicleMapProps = {
 /** 차량 마지막 위치와 Edge 대표 좌표를 그리는 Leaflet 지도 */
 export function VehicleMap({ markers, edges, isReadyToFit }: VehicleMapProps) {
   const styles = useMapPathStyles();
+  const edgeColors = useMemo(() => edgeColorsById(edges), [edges]);
   const getBounds = useCallback(
     () =>
       computeMapBounds([
@@ -68,7 +71,12 @@ export function VehicleMap({ markers, edges, isReadyToFit }: VehicleMapProps) {
               key={marker.vehicleId}
               center={marker.position}
               radius={4}
-              pathOptions={styles.vehicle[marker.tone]}
+              pathOptions={vehicleMarkerStyle(
+                styles,
+                edgeColors,
+                marker.assignedEdgeId,
+                marker.result,
+              )}
             >
               <MapPopup>
                 <VehicleMarkerPopup marker={marker} />

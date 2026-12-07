@@ -1,19 +1,22 @@
-import { useCallback } from 'react';
+import { useCallback, useMemo } from 'react';
 import { CircleMarker } from 'react-leaflet';
 
 import type { CdnEdgeStatus } from '@/shared/cdnEdge/cdnEdgeSchema';
+import { edgeColorsById } from '@/shared/cdnEdge/edgeColor';
 import { BaseMap } from '@/shared/map/BaseMap';
 import { CdnEdgeLayer } from '@/shared/map/CdnEdgeLayer';
 import { computeMapBounds } from '@/shared/map/computeMapBounds';
+import { vehicleMarkerStyle } from '@/shared/map/createMapPathStyles';
 import { FitBoundsOnce } from '@/shared/map/FitBoundsOnce';
 import type { LatLng } from '@/shared/map/latLng';
 import { MapPane } from '@/shared/map/MapPane';
 import { useMapPathStyles } from '@/shared/map/useMapPathStyles';
-import type { VehicleMarkerTone } from '@/shared/map/vehicleMarkerTone';
+import type { UpdateResult } from '@/shared/vehicle/updateResult';
 
 type VehicleMiniMapProps = {
   position: LatLng;
-  tone: VehicleMarkerTone;
+  /** 최근 업데이트 결과. 실패면 마커에 빨간 테두리를 두른다 */
+  lastResult: UpdateResult | null;
   assignedEdgeId: string | null;
   /** 지도에 그릴 Edge. 받지 못했으면 빈 목록 */
   edges: readonly CdnEdgeStatus[];
@@ -30,13 +33,14 @@ function toLatLng(edge: CdnEdgeStatus): LatLng {
 /** 차량 한 대의 마지막 위치와 Edge 를 그리는 작은 지도 */
 export function VehicleMiniMap({
   position,
-  tone,
+  lastResult,
   assignedEdgeId,
   edges,
   nearestEdgeId,
   isReadyToFit,
 }: VehicleMiniMapProps) {
   const styles = useMapPathStyles();
+  const edgeColors = useMemo(() => edgeColorsById(edges), [edges]);
   const assignedEdge = edges.find((edge) => edge.edgeId === assignedEdgeId);
   // 차량과 배정·가까운 Edge 가 모두 보이게 맞춘다. 먼 Edge 까지 담으면 차량 주변이 너무 작아진다
   const getBounds = useCallback(
@@ -61,7 +65,7 @@ export function VehicleMiniMap({
         <CircleMarker
           center={position}
           radius={6}
-          pathOptions={styles.vehicle[tone]}
+          pathOptions={vehicleMarkerStyle(styles, edgeColors, assignedEdgeId, lastResult)}
           interactive={false}
         />
       </MapPane>
