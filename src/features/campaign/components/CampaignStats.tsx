@@ -10,7 +10,7 @@ export function CampaignStats({ campaigns }: CampaignStatsProps) {
   const modelCount = new Set(campaigns.map(({ model }) => model)).size;
 
   return (
-    <div className="grid grid-cols-2 gap-4 lg:grid-cols-5">
+    <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
       <StatCard label="전체 캠페인" value={campaigns.length} />
       {CAMPAIGN_STATUSES.map((status) => (
         <StatCard
