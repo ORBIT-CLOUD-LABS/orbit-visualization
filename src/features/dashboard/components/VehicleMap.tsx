@@ -10,9 +10,11 @@ import type { LatLng } from '@/shared/map/latLng';
 import { MapEmptyNotice } from '@/shared/map/MapEmptyNotice';
 import { MapLegend, type MapLegendItem } from '@/shared/map/MapLegend';
 import { MapPane } from '@/shared/map/MapPane';
+import { MarkerClusterLayer } from '@/shared/map/MarkerClusterLayer';
 import { useMapPathStyles } from '@/shared/map/useMapPathStyles';
 import { TONE_CLASS } from '@/shared/ui/toneClass';
 
+import { useUnclusteredVehicles } from '../hooks/useUnclusteredVehicles';
 import { buildEdgeLinks } from '../lib/buildEdgeLinks';
 import type { VehicleMarker } from '../lib/toVehicleMarkers';
 
@@ -27,6 +29,10 @@ const LEGEND_ITEMS: readonly MapLegendItem[] = [
   { label: '재배정', shape: 'line', colorClass: 'border-dashed border-warning' },
 ];
 
+function formatClusterLabel(count: number) {
+  return `차량 ${count}대`;
+}
+
 type VehicleMapProps = {
   markers: readonly VehicleMarker[];
   edges: readonly CdnEdgeStatus[];
@@ -37,7 +43,18 @@ type VehicleMapProps = {
 /** 차량 마지막 위치와 Edge 대표 좌표를 그리는 Leaflet 지도 */
 export function VehicleMap({ markers, edges, isReadyToFit }: VehicleMapProps) {
   const styles = useMapPathStyles();
-  const links = useMemo(() => buildEdgeLinks(markers, edges), [markers, edges]);
+  const { unclusteredIds, trackMarker, onUnclusteredChange } = useUnclusteredVehicles();
+  // 묶음 안에 숨은 차량의 선은 끝점 마커가 보이지 않아 긋지 않는다
+  const links = useMemo(
+    () =>
+      buildEdgeLinks(
+        unclusteredIds === null
+          ? markers
+          : markers.filter((marker) => unclusteredIds.has(marker.vehicleId)),
+        edges,
+      ),
+    [markers, edges, unclusteredIds],
+  );
   const getBounds = useCallback(
     () =>
       computeMapBounds([
@@ -70,18 +87,24 @@ export function VehicleMap({ markers, edges, isReadyToFit }: VehicleMapProps) {
         ))}
       </MapPane>
       <MapPane layer="vehicles">
-        {markers.map((marker) => (
-          <CircleMarker
-            key={marker.vehicleId}
-            center={marker.position}
-            radius={4}
-            pathOptions={styles.vehicle[marker.tone]}
-          >
-            <Popup>
-              <VehicleMarkerPopup marker={marker} />
-            </Popup>
-          </CircleMarker>
-        ))}
+        <MarkerClusterLayer
+          clusterLabel={formatClusterLabel}
+          onUnclusteredChange={onUnclusteredChange}
+        >
+          {markers.map((marker) => (
+            <CircleMarker
+              key={marker.vehicleId}
+              ref={trackMarker(marker.vehicleId)}
+              center={marker.position}
+              radius={4}
+              pathOptions={styles.vehicle[marker.tone]}
+            >
+              <Popup>
+                <VehicleMarkerPopup marker={marker} />
+              </Popup>
+            </CircleMarker>
+          ))}
+        </MarkerClusterLayer>
       </MapPane>
       <CdnEdgeLayer edges={edges} pathStyles={styles.edge} />
     </BaseMap>

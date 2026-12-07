@@ -8,9 +8,9 @@ import { LoadErrorAlert } from '@/shared/ui/LoadErrorAlert';
 
 import type { VehicleStatus } from '../api/vehicleStatusSchema';
 import {
+  createVehicleMarkerCache,
   toVehicleMarkers,
   type VehicleMarker,
-  type VehicleMarkerCache,
 } from '../lib/toVehicleMarkers';
 
 import { VehicleMap } from './VehicleMap';
@@ -33,7 +33,7 @@ export function VehicleMapCard({
   isExpanded,
   onToggleExpanded,
 }: VehicleMapCardProps) {
-  const [markerCache] = useState<VehicleMarkerCache>(() => new WeakMap());
+  const [markerCache] = useState(createVehicleMarkerCache);
   const vehicles = vehicleState.status === 'success' ? vehicleState.data : undefined;
   const markers = useMemo(
     () => (vehicles === undefined ? NO_MARKERS : toVehicleMarkers(vehicles, markerCache)),

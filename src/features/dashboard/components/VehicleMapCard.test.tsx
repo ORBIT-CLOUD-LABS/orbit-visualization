@@ -16,6 +16,7 @@ import type { VehicleStatus } from '../api/vehicleStatusSchema';
 import { VehicleMapCard } from './VehicleMapCard';
 
 vi.mock('react-leaflet', () => import('@/test/reactLeafletMock'));
+vi.mock('@/shared/map/MarkerClusterLayer', () => import('@/test/markerClusterLayerMock'));
 
 const LOCATED_AT = '2026-11-24T01:00:00.000Z';
 const SEOUL_EDGE = cdnEdgeStatusFixture({ latitude: 37.5, longitude: 127 });
