@@ -38,10 +38,10 @@ describe('CampaignListPage', () => {
     expect(rows[1]).toHaveTextContent('ACTIVE');
     expect(rows[1]).toHaveTextContent('2026-10-28 ~ 2026-11-28');
     expect(rows[1]).toHaveTextContent('2026-10-27');
-    expect(screen.getByText('전체 캠페인').nextElementSibling).toHaveTextContent('2');
-    expect(screen.getByText('INACTIVE', { selector: 'p' }).nextElementSibling).toHaveTextContent(
-      '1',
-    );
+    expect(screen.getByText('전체 캠페인').nextElementSibling).toHaveTextContent('3');
+    for (const status of ['ACTIVE', 'PAUSED', 'INACTIVE']) {
+      expect(screen.getByText(status, { selector: 'p' }).nextElementSibling).toHaveTextContent('1');
+    }
     expect(screen.getByRole('link', { name: '+ 캠페인 등록' })).toHaveAttribute(
       'href',
       '/campaigns/new',
