@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 
 import { describe, expect, it } from 'vitest';
 
-import { cn, THEME_COLORS, THEME_RADII, THEME_TEXT_SIZES } from './cn';
+import { cn, THEME_COLORS, THEME_RADII, THEME_SPACINGS, THEME_TEXT_SIZES } from './cn';
 
 // Vitest 는 CSS import 를 빈 문자열로 바꾸므로 파일을 직접 읽는다. 경로는 저장소 최상위 기준
 const stylesheet = readFileSync('src/app/styles/index.css', 'utf8');
@@ -44,5 +44,11 @@ describe('cn', () => {
     expect(themeTokens('color')).toEqual([...THEME_COLORS]);
     expect(themeTokens('text')).toEqual([...THEME_TEXT_SIZES]);
     expect(themeTokens('radius')).toEqual([...THEME_RADII]);
+    expect(themeTokens('spacing')).toEqual([...THEME_SPACINGS]);
+  });
+
+  it('이름 붙은 간격 토큰도 같은 종류의 크기 클래스와 합친다', () => {
+    expect(cn('h-140', 'h-map-expanded')).toBe('h-map-expanded');
+    expect(cn('h-map-expanded', 'h-full')).toBe('h-full');
   });
 });
