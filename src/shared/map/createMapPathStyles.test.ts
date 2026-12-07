@@ -13,12 +13,10 @@ describe('createMapPathStyles', () => {
     expect(vehicle.neutral.fillColor).toBe('token:neutral');
   });
 
-  it('장애 Edge 는 danger, 재배정 선은 warning 점선이다', () => {
-    const { edge, link } = createMapPathStyles(readToken);
+  it('장애 Edge 는 danger 로 채운다', () => {
+    const { edge } = createMapPathStyles(readToken);
 
     expect(edge.healthy.fillColor).toBe('token:primary');
     expect(edge.unhealthy.fillColor).toBe('token:danger');
-    expect(link.assigned).toMatchObject({ color: 'token:primary' });
-    expect(link.reassigned).toMatchObject({ color: 'token:warning', dashArray: '4 4' });
   });
 });

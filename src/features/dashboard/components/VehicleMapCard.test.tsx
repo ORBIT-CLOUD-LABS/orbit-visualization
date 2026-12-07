@@ -156,7 +156,7 @@ describe('VehicleMapCard', () => {
     expect(screen.getByText('위치를 보낸 차량이 없습니다')).toBeInTheDocument();
   });
 
-  it('결과별 색과 선 모양 범례를 보여 준다', () => {
+  it('결과별 색 범례를 보여 준다', () => {
     render(card({ vehicleState: { status: 'success', data: [] } }));
 
     const legend = screen.getByRole('list', { name: '지도 범례' });
@@ -164,7 +164,7 @@ describe('VehicleMapCard', () => {
       within(legend)
         .getAllByRole('listitem')
         .map((item) => item.textContent),
-    ).toEqual(['Edge', '차량(정상)', '차량(실패)', '차량(결과 없음)', '배정 Edge', '재배정']);
+    ).toEqual(['Edge', '차량(정상)', '차량(실패)', '차량(결과 없음)']);
   });
 
   it('타일을 불러오지 못하면 지도 영역에 오류를 보여 준다', () => {

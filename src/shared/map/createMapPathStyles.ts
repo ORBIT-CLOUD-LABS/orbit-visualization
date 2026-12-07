@@ -2,13 +2,9 @@ import type { PathOptions } from 'leaflet';
 
 import type { VehicleMarkerTone } from './vehicleMarkerTone';
 
-/** assigned: 매니페스트가 배정한 Edge(실선), reassigned: 배정과 다른, 실제로 파일을 받은 Edge(점선) */
-export type EdgeLinkKind = 'assigned' | 'reassigned';
-
 export type MapPathStyles = {
   vehicle: Record<VehicleMarkerTone, PathOptions>;
   edge: Record<'healthy' | 'unhealthy', PathOptions>;
-  link: Record<EdgeLinkKind, PathOptions>;
 };
 
 /** 색 토큰 이름(`--color-*` 의 `*`)을 실제 색 값으로 바꾼다 */
@@ -38,10 +34,6 @@ export function createMapPathStyles(color: TokenColorReader): MapPathStyles {
     edge: {
       healthy: marker('primary', 2),
       unhealthy: marker('danger', 2),
-    },
-    link: {
-      assigned: { color: color('primary'), weight: 1.5 },
-      reassigned: { color: color('warning'), weight: 2, dashArray: '4 4' },
     },
   };
 }

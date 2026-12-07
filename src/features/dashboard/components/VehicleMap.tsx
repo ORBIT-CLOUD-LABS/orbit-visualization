@@ -1,5 +1,5 @@
-import { useCallback, useMemo } from 'react';
-import { CircleMarker, Polyline } from 'react-leaflet';
+import { useCallback } from 'react';
+import { CircleMarker } from 'react-leaflet';
 
 import type { CdnEdgeStatus } from '@/shared/cdnEdge/cdnEdgeSchema';
 import { BaseMap } from '@/shared/map/BaseMap';
@@ -15,8 +15,6 @@ import { MarkerClusterLayer } from '@/shared/map/MarkerClusterLayer';
 import { useMapPathStyles } from '@/shared/map/useMapPathStyles';
 import { TONE_CLASS } from '@/shared/ui/toneClass';
 
-import { useUnclusteredVehicles } from '../hooks/useUnclusteredVehicles';
-import { buildEdgeLinks } from '../lib/buildEdgeLinks';
 import type { VehicleMarker } from '../lib/toVehicleMarkers';
 
 import { VehicleMarkerPopup } from './VehicleMarkerPopup';
@@ -26,8 +24,6 @@ const LEGEND_ITEMS: readonly MapLegendItem[] = [
   { label: '차량(정상)', shape: 'dot', colorClass: TONE_CLASS.success.dot },
   { label: '차량(실패)', shape: 'dot', colorClass: TONE_CLASS.danger.dot },
   { label: '차량(결과 없음)', shape: 'dot', colorClass: TONE_CLASS.neutral.dot },
-  { label: '배정 Edge', shape: 'line', colorClass: 'border-primary' },
-  { label: '재배정', shape: 'line', colorClass: 'border-dashed border-warning' },
 ];
 
 function formatClusterLabel(count: number) {
@@ -44,18 +40,6 @@ type VehicleMapProps = {
 /** 차량 마지막 위치와 Edge 대표 좌표를 그리는 Leaflet 지도 */
 export function VehicleMap({ markers, edges, isReadyToFit }: VehicleMapProps) {
   const styles = useMapPathStyles();
-  const { unclusteredIds, trackMarker, onUnclusteredChange } = useUnclusteredVehicles();
-  // 묶음 안에 숨은 차량의 선은 끝점 마커가 보이지 않아 긋지 않는다
-  const links = useMemo(
-    () =>
-      buildEdgeLinks(
-        unclusteredIds === null
-          ? markers
-          : markers.filter((marker) => unclusteredIds.has(marker.vehicleId)),
-        edges,
-      ),
-    [markers, edges, unclusteredIds],
-  );
   const getBounds = useCallback(
     () =>
       computeMapBounds([
@@ -77,25 +61,11 @@ export function VehicleMap({ markers, edges, isReadyToFit }: VehicleMapProps) {
       }
     >
       <FitBoundsOnce getBounds={isReadyToFit ? getBounds : null} />
-      <MapPane layer="links">
-        {links.map((link) => (
-          <Polyline
-            key={link.id}
-            positions={link.positions}
-            pathOptions={styles.link[link.kind]}
-            interactive={false}
-          />
-        ))}
-      </MapPane>
       <MapPane layer="vehicles">
-        <MarkerClusterLayer
-          clusterLabel={formatClusterLabel}
-          onUnclusteredChange={onUnclusteredChange}
-        >
+        <MarkerClusterLayer clusterLabel={formatClusterLabel}>
           {markers.map((marker) => (
             <CircleMarker
               key={marker.vehicleId}
-              ref={trackMarker(marker.vehicleId)}
               center={marker.position}
               radius={4}
               pathOptions={styles.vehicle[marker.tone]}
