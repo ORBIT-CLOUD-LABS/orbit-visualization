@@ -5,6 +5,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { failure, success } from '@/mocks/apiEnvelope';
 import { campaignDetailFixture, campaignStatsFixture } from '@/mocks/campaignHandlers';
+import { CDN_EDGES_URL, cdnEdgesResponse, cdnEdgeStatusFixture } from '@/mocks/cdnEdgeHandlers';
 import { server } from '@/mocks/server';
 
 import { renderCampaignRoute } from '../test/renderCampaignRoute';
@@ -287,6 +288,59 @@ describe('CampaignDetailPage', () => {
 
     await screen.findByRole('heading', { name: 'MODEL-A 1.1.0 배포' });
     expect(screen.queryByRole('button', { name: '비활성화' })).not.toBeInTheDocument();
+  });
+
+  it('Edge별로 이 캠페인의 성공·실패 수를 보여 주고, 기록이 없는 Edge 는 0 으로 둔다', async () => {
+    server.use(
+      http.get(CDN_EDGES_URL, () =>
+        cdnEdgesResponse([
+          cdnEdgeStatusFixture({
+            assignedVehicles: 64,
+            downloads: [
+              { campaignId: 5, succeeded: 9, failed: 9 },
+              { campaignId: 7, succeeded: 40, failed: 2 },
+            ],
+          }),
+          cdnEdgeStatusFixture({
+            edgeId: 'edge-busan',
+            name: '부산',
+            healthy: false,
+            assignedVehicles: 22,
+            downloads: [],
+          }),
+        ]),
+      ),
+    );
+    renderPage();
+
+    const card = await screen.findByRole('region', { name: 'Edge별 다운로드' });
+    const rows = await within(card).findAllByRole('row');
+    expect(rows).toHaveLength(3);
+    expect(rows[1]).toHaveTextContent(/edge-seoul\s*서울\s*정상\s*40\s*2\s*64/);
+    expect(rows[2]).toHaveTextContent(/edge-busan\s*부산\s*장애\s*0\s*0\s*22/);
+  });
+
+  it('Edge 가 없으면 Edge별 다운로드에 빈 상태를 보여 준다', async () => {
+    server.use(http.get(CDN_EDGES_URL, () => cdnEdgesResponse([])));
+    renderPage();
+
+    const card = await screen.findByRole('region', { name: 'Edge별 다운로드' });
+    expect(await within(card).findByText('등록된 CDN Edge가 없습니다')).toBeInTheDocument();
+  });
+
+  it('Edge 상태를 불러오지 못하면 그 카드에서만 다시 시도할 수 있다', async () => {
+    const user = userEvent.setup();
+    server.use(http.get(CDN_EDGES_URL, serverError, { once: true }));
+    renderPage();
+
+    const card = await screen.findByRole('region', { name: 'Edge별 다운로드' });
+    expect(await within(card).findByRole('alert')).toHaveTextContent(
+      'Edge별 다운로드를 불러오지 못했습니다',
+    );
+    expect(screen.getByRole('heading', { name: 'MODEL-A 1.1.0 배포' })).toBeInTheDocument();
+    await user.click(within(card).getByRole('button', { name: '다시 시도' }));
+
+    expect(await within(card).findAllByRole('row')).toHaveLength(2);
   });
 
   it('없는 캠페인이면 본문 전체를 빈 상태로 바꾸고 목록으로 돌아가게 한다', async () => {
