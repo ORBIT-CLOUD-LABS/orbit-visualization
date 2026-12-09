@@ -37,7 +37,7 @@ export function Sidebar({ items, maskedToken, onChangeToken }: SidebarProps) {
         <OrbitLogo className="size-7" />
         <p className="flex flex-col">
           <span className="text-md font-bold text-fg">ORBIT</span>
-          <span className="text-2xs text-fg-muted">OTA Console</span>
+          <span className="text-2xs text-fg-muted">OTA Campaign Console</span>
         </p>
       </div>
 
