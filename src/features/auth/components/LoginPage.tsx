@@ -57,7 +57,7 @@ export function LoginPage() {
         <OrbitLogo className="size-10" />
         <p className="flex flex-col">
           <span className="text-2xl font-bold text-fg">ORBIT</span>
-          <span className="text-xs text-fg-muted">OTA Console</span>
+          <span className="text-xs text-fg-muted">OTA Campaign Console</span>
         </p>
       </div>
 
