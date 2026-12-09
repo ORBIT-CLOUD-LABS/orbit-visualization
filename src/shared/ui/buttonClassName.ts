@@ -7,7 +7,7 @@ export type ButtonSize = 'md' | 'icon';
 
 // enabled: 는 <a> 에 맞지 않아서 not-disabled: 로 비활성 버튼의 hover 만 뺀다
 const VARIANT_CLASS: Record<ButtonVariant, string> = {
-  primary: 'bg-primary text-fg-inverse not-disabled:hover:bg-nav-active',
+  primary: 'bg-primary text-fg-inverse not-disabled:hover:bg-primary-hover',
   secondary: 'border border-line bg-surface text-fg not-disabled:hover:bg-subtle',
   danger: 'bg-danger text-fg-inverse not-disabled:hover:bg-danger/90',
   ghost: 'text-primary not-disabled:hover:bg-primary-soft',
