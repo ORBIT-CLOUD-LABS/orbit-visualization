@@ -9,8 +9,6 @@ export const THEME_COLORS = [
   'muted',
   'map',
   'inverse',
-  'sidebar',
-  'nav-active',
   'note',
   'fg',
   'fg-muted',

@@ -15,16 +15,14 @@
   --color-muted: #f1f0f7; /* grey100 */
   --color-map: #e5e3ef; /* grey200 */
   --color-inverse: #1b1930; /* grey900 */
-  --color-sidebar: #334155;
-  --color-nav-active: #1e3a8a;
   --color-note: #fff4e5; /* orange50 */
 
   /* 글자 */
   --color-fg: #1b1930; /* grey900 */
   --color-fg-muted: #6a6587; /* grey600. grey500 은 흰 바탕에서 4.5:1 에 못 미친다 */
   --color-fg-inverse: #ffffff; /* onPrimary */
-  --color-nav: #cbd5e1;
-  --color-nav-muted: #94a3b8;
+  --color-nav: #4a4665; /* grey700. 사이드바 메뉴 글자 */
+  --color-nav-muted: #8984a4; /* grey500. 사이드바 메뉴 아이콘 */
   --color-code: #e5e3ef; /* grey200. inverse 바탕의 코드 글자 */
 
   /* 테두리 */
