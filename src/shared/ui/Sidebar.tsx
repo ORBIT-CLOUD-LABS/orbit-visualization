@@ -7,6 +7,7 @@ import { FOCUS_RING } from './focusRingClassName';
 import { KeyRoundIcon } from './icons/KeyRoundIcon';
 import { PanelLeftCloseIcon } from './icons/PanelLeftCloseIcon';
 import { PanelLeftOpenIcon } from './icons/PanelLeftOpenIcon';
+import { OrbitLogo } from './OrbitLogo';
 
 export type SidebarItem = {
   to: string;
@@ -47,11 +48,11 @@ export function Sidebar({ items, maskedToken, onChangeToken }: SidebarProps) {
     >
       <div className={cn('flex items-center', isCollapsed ? 'flex-col gap-4' : 'justify-between')}>
         <div className={cn('flex items-center gap-2.5', !isCollapsed && 'px-2')}>
-          <span aria-hidden="true" className="size-7 rounded-full bg-primary" />
+          <OrbitLogo className="size-7" />
           {!isCollapsed && (
             <p className="flex flex-col">
               <span className="text-md font-bold text-fg">ORBIT</span>
-              <span className="text-2xs text-fg-muted">OTA Console</span>
+              <span className="text-2xs text-fg-muted">OTA Campaign Console</span>
             </p>
           )}
         </div>
