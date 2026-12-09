@@ -1,5 +1,7 @@
 import { cn } from '@/shared/lib/cn';
 
+import { FOCUS_RING } from './focusRingClassName';
+
 export type ButtonVariant = 'primary' | 'secondary' | 'danger' | 'ghost';
 
 /** md: 글자 버튼, icon: 아이콘만 있거나 페이지 번호처럼 정사각형인 버튼 */
@@ -32,7 +34,7 @@ export function buttonClassName({
 }: ButtonClassNameOptions = {}): string {
   return cn(
     'inline-flex shrink-0 items-center justify-center gap-2 rounded-lg text-sm font-semibold whitespace-nowrap',
-    'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary',
+    FOCUS_RING,
     // 누르면 살짝 작아지는 TDS 버튼 반응. 움직임 줄이기 설정에서는 끈다
     'motion-safe:transition-transform motion-safe:not-disabled:active:scale-95',
     'disabled:cursor-not-allowed disabled:opacity-50',
