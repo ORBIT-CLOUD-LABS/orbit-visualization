@@ -34,7 +34,7 @@ export function buttonClassName({
     'inline-flex shrink-0 items-center justify-center gap-2 rounded-lg text-sm font-semibold whitespace-nowrap',
     'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary',
     // 누르면 살짝 작아지는 TDS 버튼 반응. 움직임 줄이기 설정에서는 끈다
-    'transition-transform motion-safe:not-disabled:active:scale-95',
+    'motion-safe:transition-transform motion-safe:not-disabled:active:scale-95',
     'disabled:cursor-not-allowed disabled:opacity-50',
     VARIANT_CLASS[variant],
     SIZE_CLASS[size],
