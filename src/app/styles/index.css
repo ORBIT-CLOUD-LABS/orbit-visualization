@@ -68,7 +68,7 @@
 
   /* 글꼴 */
   --font-*: initial;
-  --font-sans: 'Noto Sans KR', system-ui, sans-serif;
+  --font-sans: 'IBM Plex Sans KR', system-ui, sans-serif;
   --font-mono: 'Roboto Mono', ui-monospace, monospace;
 
   /* 글자 크기. Figma 에서 쓰는 11~24px 만 둔다 */
