@@ -12,11 +12,9 @@ type StatCardProps = {
 
 export function StatCard({ label, value, sub, className }: StatCardProps) {
   return (
-    <div
-      className={cn('flex flex-col gap-2 rounded-xl border border-line bg-surface p-5', className)}
-    >
+    <div className={cn('flex flex-col gap-2 rounded-3xl bg-surface px-6 py-5', className)}>
       <p className="text-xs font-medium text-fg-muted">{label}</p>
-      <p className="text-3xl font-bold text-fg">{value}</p>
+      <p className="text-4xl font-bold text-fg">{value}</p>
       {sub !== undefined && <p className="text-xs text-fg-muted">{sub}</p>}
     </div>
   );

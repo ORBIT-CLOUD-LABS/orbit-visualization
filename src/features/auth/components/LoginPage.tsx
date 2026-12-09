@@ -63,7 +63,7 @@ export function LoginPage() {
       <form
         noValidate
         onSubmit={handleSubmit}
-        className="flex w-full max-w-110 flex-col gap-5 rounded-xl border border-line bg-surface p-8"
+        className="flex w-full max-w-110 flex-col gap-5 rounded-3xl bg-surface p-8"
       >
         <div className="flex flex-col gap-1">
           <h1 className="text-lg font-bold text-fg">관리자 토큰 입력</h1>
