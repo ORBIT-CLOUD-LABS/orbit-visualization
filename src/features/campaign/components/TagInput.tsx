@@ -54,7 +54,7 @@ export function TagInput({
       </label>
       <div
         className={cn(
-          'flex min-h-10 flex-wrap items-center gap-1.5 rounded-md border border-line bg-surface px-3 py-1.5',
+          'flex min-h-10 flex-wrap items-center gap-1.5 rounded-lg border border-transparent bg-muted px-3 py-1.5',
           'focus-within:outline-2 focus-within:-outline-offset-1 focus-within:outline-primary',
           disabled && 'bg-muted',
           error !== undefined && 'border-line-danger',
@@ -64,7 +64,7 @@ export function TagInput({
           {values.map((value) => (
             <li
               key={value}
-              className="flex items-center gap-1 rounded-sm bg-primary-soft px-1.5 font-mono text-2xs text-primary"
+              className="flex items-center gap-1 rounded-sm bg-surface px-1.5 font-mono text-2xs text-primary"
             >
               {value}
               <button

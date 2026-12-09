@@ -79,7 +79,7 @@ export function RolloutStagesField({
               </label>
               <div
                 className={cn(
-                  'flex h-9 w-30 items-center gap-1 rounded-md border border-line bg-surface px-3',
+                  'flex h-9 w-30 items-center gap-1 rounded-lg border border-transparent bg-muted px-3',
                   'focus-within:outline-2 focus-within:-outline-offset-1 focus-within:outline-primary',
                   isLast && 'bg-muted',
                   isInvalid(index) && 'border-line-danger',

@@ -48,9 +48,9 @@ export function Input({
         aria-invalid={error === undefined ? ariaInvalid : true}
         aria-describedby={describedBy === '' ? undefined : describedBy}
         className={cn(
-          'h-10 w-full rounded-md border border-line bg-surface px-3 text-sm text-fg placeholder:text-fg-muted',
+          'h-10 w-full rounded-lg border border-transparent bg-muted px-3 text-sm text-fg placeholder:text-fg-muted',
           'focus-visible:outline-2 focus-visible:-outline-offset-1 focus-visible:outline-primary',
-          'disabled:cursor-not-allowed disabled:bg-muted',
+          'disabled:cursor-not-allowed disabled:bg-subtle disabled:text-fg-muted',
           error !== undefined && 'border-line-danger',
         )}
         {...props}
