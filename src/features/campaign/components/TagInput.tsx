@@ -1,6 +1,12 @@
 import { useId, useState, type KeyboardEvent } from 'react';
 
 import { cn } from '@/shared/lib/cn';
+import {
+  FIELD,
+  FIELD_FOCUS_WITHIN,
+  FIELD_INACTIVE,
+  FIELD_INVALID,
+} from '@/shared/ui/fieldClassNames';
 
 const MAX_LENGTH = 50;
 
@@ -54,10 +60,11 @@ export function TagInput({
       </label>
       <div
         className={cn(
-          'flex min-h-10 flex-wrap items-center gap-1.5 rounded-lg border border-transparent bg-muted px-3 py-1.5',
-          'focus-within:outline-2 focus-within:-outline-offset-1 focus-within:outline-primary',
-          disabled && 'border-line bg-surface',
-          error !== undefined && 'border-line-danger',
+          FIELD,
+          'flex min-h-10 flex-wrap items-center gap-1.5 px-3 py-1.5',
+          FIELD_FOCUS_WITHIN,
+          disabled && FIELD_INACTIVE,
+          error !== undefined && FIELD_INVALID,
         )}
       >
         <ul aria-label={`${label} 목록`} className="flex flex-wrap gap-1.5">

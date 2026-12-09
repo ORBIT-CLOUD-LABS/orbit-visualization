@@ -5,6 +5,7 @@ import { ROUTES } from '@/shared/config/routes';
 import { cn } from '@/shared/lib/cn';
 import { Alert } from '@/shared/ui/Alert';
 import { Button } from '@/shared/ui/Button';
+import { FIELD, FIELD_DISABLED, FIELD_FOCUS, FIELD_INVALID } from '@/shared/ui/fieldClassNames';
 
 import type { ArtifactOption } from '../api/campaignSchemas';
 
@@ -83,10 +84,11 @@ export function ArtifactSelect({
           onChange(event.target.value === '' ? null : Number(event.target.value))
         }
         className={cn(
-          'h-10 w-full rounded-lg border border-transparent bg-muted px-3 text-sm text-fg',
-          'focus-visible:outline-2 focus-visible:-outline-offset-1 focus-visible:outline-primary',
-          'disabled:cursor-not-allowed disabled:border-line disabled:bg-surface disabled:text-fg-muted',
-          error !== undefined && 'border-line-danger',
+          FIELD,
+          'h-10 w-full px-3 text-sm text-fg',
+          FIELD_FOCUS,
+          FIELD_DISABLED,
+          error !== undefined && FIELD_INVALID,
         )}
       >
         <option value="">{placeholder()}</option>

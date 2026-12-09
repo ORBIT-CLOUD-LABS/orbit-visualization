@@ -1,6 +1,12 @@
 import { useId } from 'react';
 
 import { cn } from '@/shared/lib/cn';
+import {
+  FIELD,
+  FIELD_FOCUS_WITHIN,
+  FIELD_INACTIVE,
+  FIELD_INVALID,
+} from '@/shared/ui/fieldClassNames';
 
 import type { RolloutOptions } from '../api/campaignSchemas';
 
@@ -79,10 +85,11 @@ export function RolloutStagesField({
               </label>
               <div
                 className={cn(
-                  'flex h-9 w-30 items-center gap-1 rounded-lg border border-transparent bg-muted px-3',
-                  'focus-within:outline-2 focus-within:-outline-offset-1 focus-within:outline-primary',
-                  isLast && 'border-line bg-surface',
-                  isInvalid(index) && 'border-line-danger',
+                  FIELD,
+                  'flex h-9 w-30 items-center gap-1 px-3',
+                  FIELD_FOCUS_WITHIN,
+                  isLast && FIELD_INACTIVE,
+                  isInvalid(index) && FIELD_INVALID,
                 )}
               >
                 <input
