@@ -35,7 +35,7 @@ const STATUS_CLASS: Record<VehicleStatus, string> = {
 
 export function StatusBadge({ status, className }: StatusBadgeProps) {
   return (
-    <span className={cn('rounded-full px-2 py-1 text-xs', STATUS_CLASS[status], className)}>
+    <span className={cn('rounded-sm px-2 py-0.5 text-xs', STATUS_CLASS[status], className)}>
       {status}
     </span>
   );
