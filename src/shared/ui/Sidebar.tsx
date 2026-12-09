@@ -1,6 +1,12 @@
+import { useId, useState } from 'react';
 import { Link, matchPath, useLocation } from 'react-router';
 
 import { cn } from '@/shared/lib/cn';
+
+import { FOCUS_RING } from './focusRingClassName';
+import { KeyRoundIcon } from './icons/KeyRoundIcon';
+import { PanelLeftCloseIcon } from './icons/PanelLeftCloseIcon';
+import { PanelLeftOpenIcon } from './icons/PanelLeftOpenIcon';
 
 export type SidebarItem = {
   to: string;
@@ -28,15 +34,41 @@ type SidebarProps = {
 export function Sidebar({ items, maskedToken, onChangeToken }: SidebarProps) {
   // NavLink 는 to 아래 경로만 선택하므로 activeFor 까지 보려고 직접 맞춘다
   const { pathname } = useLocation();
+  const [isCollapsed, setIsCollapsed] = useState(false);
+  const sidebarId = useId();
 
   return (
-    <aside className="sticky top-0 flex h-screen w-60 shrink-0 flex-col gap-8 bg-surface px-4 py-6">
-      <div className="flex items-center gap-2.5 px-2">
-        <span aria-hidden="true" className="size-7 rounded-full bg-primary" />
-        <p className="flex flex-col">
-          <span className="text-md font-bold text-fg">ORBIT</span>
-          <span className="text-2xs text-fg-muted">OTA Console</span>
-        </p>
+    <aside
+      id={sidebarId}
+      className={cn(
+        'sticky top-0 flex h-screen shrink-0 flex-col gap-8 bg-surface py-6',
+        isCollapsed ? 'w-18 px-3' : 'w-60 px-4',
+      )}
+    >
+      <div className={cn('flex items-center', isCollapsed ? 'flex-col gap-4' : 'justify-between')}>
+        <div className={cn('flex items-center gap-2.5', !isCollapsed && 'px-2')}>
+          <span aria-hidden="true" className="size-7 rounded-full bg-primary" />
+          {!isCollapsed && (
+            <p className="flex flex-col">
+              <span className="text-md font-bold text-fg">ORBIT</span>
+              <span className="text-2xs text-fg-muted">OTA Console</span>
+            </p>
+          )}
+        </div>
+        <button
+          type="button"
+          aria-label="사이드바"
+          aria-expanded={!isCollapsed}
+          aria-controls={sidebarId}
+          title={isCollapsed ? '사이드바 펼치기' : '사이드바 접기'}
+          onClick={() => setIsCollapsed((collapsed) => !collapsed)}
+          className={cn(
+            'flex size-7 items-center justify-center rounded-sm text-nav-muted hover:bg-muted',
+            FOCUS_RING,
+          )}
+        >
+          {isCollapsed ? <PanelLeftOpenIcon /> : <PanelLeftCloseIcon />}
+        </button>
       </div>
 
       <nav aria-label="주 메뉴">
@@ -48,9 +80,12 @@ export function Sidebar({ items, maskedToken, onChangeToken }: SidebarProps) {
                 <Link
                   to={item.to}
                   aria-current={isActive ? 'page' : undefined}
+                  // 접으면 글자가 숨으므로 마우스 사용자에게는 title 로 이름을 보여 준다
+                  title={isCollapsed ? item.label : undefined}
                   className={cn(
                     'flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-base',
-                    'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary',
+                    FOCUS_RING,
+                    isCollapsed && 'justify-center',
                     isActive
                       ? 'bg-primary-soft font-bold text-primary'
                       : 'font-medium text-nav hover:bg-muted',
@@ -63,7 +98,7 @@ export function Sidebar({ items, maskedToken, onChangeToken }: SidebarProps) {
                       isActive ? 'bg-primary' : 'bg-nav-muted',
                     )}
                   />
-                  {item.label}
+                  <span className={cn(isCollapsed && 'sr-only')}>{item.label}</span>
                 </Link>
               </li>
             );
@@ -71,17 +106,35 @@ export function Sidebar({ items, maskedToken, onChangeToken }: SidebarProps) {
         </ul>
       </nav>
 
-      <div className="mt-auto flex flex-col items-start gap-2 rounded-xl bg-subtle p-3">
-        <p className="text-2xs text-fg-muted">관리자 토큰</p>
-        <p className="font-mono text-2xs break-all text-fg">{maskedToken}</p>
+      {isCollapsed ? (
         <button
           type="button"
+          aria-label="토큰 변경"
+          title="토큰 변경"
           onClick={onChangeToken}
-          className="rounded-xs text-xs font-medium text-primary hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+          className={cn(
+            'mt-auto flex items-center justify-center rounded-xl bg-subtle p-3 text-nav-muted hover:bg-muted',
+            FOCUS_RING,
+          )}
         >
-          토큰 변경
+          <KeyRoundIcon />
         </button>
-      </div>
+      ) : (
+        <div className="mt-auto flex flex-col items-start gap-2 rounded-xl bg-subtle p-3">
+          <p className="text-2xs text-fg-muted">관리자 토큰</p>
+          <p className="font-mono text-2xs break-all text-fg">{maskedToken}</p>
+          <button
+            type="button"
+            onClick={onChangeToken}
+            className={cn(
+              'rounded-xs text-xs font-medium text-primary hover:underline',
+              FOCUS_RING,
+            )}
+          >
+            토큰 변경
+          </button>
+        </div>
+      )}
     </aside>
   );
 }
