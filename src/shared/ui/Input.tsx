@@ -3,6 +3,8 @@ import { useId, type ComponentPropsWithRef } from 'react';
 
 import { cn } from '@/shared/lib/cn';
 
+import { FIELD, FIELD_DISABLED, FIELD_FOCUS, FIELD_INVALID } from './fieldClassNames';
+
 type InputProps = Omit<ComponentPropsWithRef<'input'>, 'id'> & {
   label: string;
   /** true 면 label 을 화면에서 숨기고 화면 읽기 도구에만 남긴다. 검색창처럼 placeholder 로 뜻이 보일 때 쓴다 */
@@ -48,10 +50,11 @@ export function Input({
         aria-invalid={error === undefined ? ariaInvalid : true}
         aria-describedby={describedBy === '' ? undefined : describedBy}
         className={cn(
-          'h-10 w-full rounded-md border border-line bg-surface px-3 text-sm text-fg placeholder:text-fg-muted',
-          'focus-visible:outline-2 focus-visible:-outline-offset-1 focus-visible:outline-primary',
-          'disabled:cursor-not-allowed disabled:bg-muted',
-          error !== undefined && 'border-line-danger',
+          FIELD,
+          'h-10 w-full px-3 text-sm text-fg placeholder:text-fg-muted',
+          FIELD_FOCUS,
+          FIELD_DISABLED,
+          error !== undefined && FIELD_INVALID,
         )}
         {...props}
       />

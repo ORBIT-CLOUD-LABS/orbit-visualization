@@ -30,12 +30,12 @@ export function Sidebar({ items, maskedToken, onChangeToken }: SidebarProps) {
   const { pathname } = useLocation();
 
   return (
-    <aside className="sticky top-0 flex h-screen w-60 shrink-0 flex-col gap-8 bg-sidebar px-4 py-6">
+    <aside className="sticky top-0 flex h-screen w-60 shrink-0 flex-col gap-8 bg-surface px-4 py-6">
       <div className="flex items-center gap-2.5 px-2">
-        <span aria-hidden="true" className="size-7 rounded-full bg-accent" />
+        <span aria-hidden="true" className="size-7 rounded-full bg-primary" />
         <p className="flex flex-col">
-          <span className="text-md font-bold text-fg-inverse">ORBIT</span>
-          <span className="text-2xs text-nav-muted">OTA Console</span>
+          <span className="text-md font-bold text-fg">ORBIT</span>
+          <span className="text-2xs text-fg-muted">OTA Console</span>
         </p>
       </div>
 
@@ -49,18 +49,18 @@ export function Sidebar({ items, maskedToken, onChangeToken }: SidebarProps) {
                   to={item.to}
                   aria-current={isActive ? 'page' : undefined}
                   className={cn(
-                    'flex items-center gap-2.5 rounded-md px-3 py-2.5 text-sm',
-                    'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent',
+                    'flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-base',
+                    'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary',
                     isActive
-                      ? 'bg-nav-active font-medium text-fg-inverse'
-                      : 'text-nav hover:bg-nav-active/50',
+                      ? 'bg-primary-soft font-bold text-primary'
+                      : 'font-medium text-nav hover:bg-muted',
                   )}
                 >
                   <span
                     aria-hidden="true"
                     className={cn(
                       'size-4 shrink-0 rounded-xs',
-                      isActive ? 'bg-fg-inverse' : 'bg-nav-muted',
+                      isActive ? 'bg-primary' : 'bg-nav-muted',
                     )}
                   />
                   {item.label}
@@ -71,13 +71,13 @@ export function Sidebar({ items, maskedToken, onChangeToken }: SidebarProps) {
         </ul>
       </nav>
 
-      <div className="mt-auto flex flex-col items-start gap-2 rounded-md bg-nav-active p-3">
-        <p className="text-2xs text-nav-muted">관리자 토큰</p>
-        <p className="font-mono text-2xs break-all text-code">{maskedToken}</p>
+      <div className="mt-auto flex flex-col items-start gap-2 rounded-xl bg-subtle p-3">
+        <p className="text-2xs text-fg-muted">관리자 토큰</p>
+        <p className="font-mono text-2xs break-all text-fg">{maskedToken}</p>
         <button
           type="button"
           onClick={onChangeToken}
-          className="rounded-xs text-xs font-medium text-accent hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+          className="rounded-xs text-xs font-medium text-primary hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
         >
           토큰 변경
         </button>

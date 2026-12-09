@@ -25,7 +25,7 @@ describe('cn', () => {
   it('글자 크기 토큰과 글자 색 토큰을 둘 다 남긴다', () => {
     expect(cn('text-md', 'text-fg')).toBe('text-md text-fg');
     expect(cn('text-2xs', 'text-fg-muted')).toBe('text-2xs text-fg-muted');
-    expect(cn('text-base', 'text-nav-active')).toBe('text-base text-nav-active');
+    expect(cn('text-base', 'text-nav-muted')).toBe('text-base text-nav-muted');
   });
 
   it('같은 종류의 토큰은 뒤의 것만 남긴다', () => {

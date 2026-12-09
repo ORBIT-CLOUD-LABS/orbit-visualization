@@ -31,7 +31,7 @@ export function ArtifactListCard({ artifacts }: ArtifactListCardProps) {
       description="등록한 파일은 수정할 수 없습니다. 새 버전은 새 파일로 등록하세요"
       action={
         <>
-          <label className="flex h-9 items-center gap-1.5 rounded-md border border-line bg-surface px-3">
+          <label className="flex h-9 items-center gap-1.5 rounded-lg bg-muted px-3">
             <span className="text-xs text-fg-muted">차종</span>
             <select
               value={model}

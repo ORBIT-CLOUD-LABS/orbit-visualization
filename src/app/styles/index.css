@@ -1,6 +1,7 @@
 @import 'tailwindcss';
 
 /* 디자인 토큰. 값의 원본은 Figma `Front 화면` 의 Color·Radius 변수와 화면의 글자 크기다.
+   Color 변수는 `App 화면` 의 `Toss Style / Color`(Orbit Violet) 팔레트를 가리키므로, 색 옆에 그 이름을 적는다.
    기본 팔레트·글자 크기·모서리는 지우고 여기 정의한 토큰만 쓴다. (docs/styling.md)
    간격은 Tailwind 기본 4px 단위(p-0.5 = 2px … p-15 = 60px)가 Figma Spacing 변수(2~60px)를 그대로 덮으므로 따로 두지 않는다.
    단, 화면 크기를 따라 바뀌는 크기처럼 4px 단위로 쓸 수 없는 값만 이름 붙은 간격 토큰으로 둔다. */
@@ -8,45 +9,46 @@
   --color-*: initial;
 
   /* 배경 */
-  --color-canvas: #f5f7fa;
-  --color-surface: #ffffff;
-  --color-subtle: #f8fafc;
-  --color-muted: #f1f5f9;
-  --color-map: #e8eef5;
-  --color-inverse: #0f172a;
-  --color-sidebar: #334155;
-  --color-nav-active: #1e3a8a;
-  --color-note: #fffbeb;
+  --color-canvas: #f1f0f7; /* grey100 */
+  --color-surface: #ffffff; /* white */
+  --color-subtle: #f8f7fc; /* grey50 */
+  --color-muted: #f1f0f7; /* grey100 */
+  --color-map: #e5e3ef; /* grey200 */
+  --color-inverse: #1b1930; /* grey900 */
+  --color-note: #fff4e5; /* orange50 */
+  --color-control: #e5e3ef; /* grey200. secondary 버튼. 캔버스와 흰 카드 어디서든 구분되게 둘보다 진하게 한다 */
+  --color-control-hover: #d2cfe2; /* grey300 */
 
   /* 글자 */
-  --color-fg: #0f172a;
-  --color-fg-muted: #64748b;
-  --color-fg-inverse: #ffffff;
-  --color-nav: #cbd5e1;
-  --color-nav-muted: #94a3b8;
-  --color-code: #e2e8f0;
+  --color-fg: #1b1930; /* grey900 */
+  --color-fg-muted: #6a6587; /* grey600. grey500 은 흰 바탕에서 4.5:1 에 못 미친다 */
+  --color-fg-inverse: #ffffff; /* onPrimary */
+  --color-nav: #4a4665; /* grey700. 사이드바 메뉴 글자 */
+  --color-nav-muted: #8984a4; /* grey500. 사이드바 메뉴 아이콘 */
+  --color-code: #e5e3ef; /* grey200. inverse 바탕의 코드 글자 */
 
   /* 테두리 */
-  --color-line: #e2e8f0;
-  --color-line-note: #fcd34d;
-  --color-line-danger: #fca5a5;
+  --color-line: #e5e3ef; /* grey200 */
+  --color-line-note: #f8c77c; /* orange300 */
+  --color-line-danger: #f5a0aa; /* red300 */
 
   /* 브랜드 */
-  --color-primary: #2563eb;
-  --color-primary-soft: #dbeafe;
-  --color-accent: #60a5fa;
-  --color-accent-soft: #93c5fd;
+  --color-primary: #5a3fd8; /* violet500 */
+  --color-primary-hover: #3d27a6; /* violet700 */
+  --color-primary-soft: #f0ecfe; /* violet50 */
+  --color-accent-soft: #b3a5f5; /* violet300 */
 
   /* 상태 */
-  --color-success: #15803d;
-  --color-success-soft: #dcfce7;
-  --color-danger: #b91c1c;
-  --color-danger-soft: #fee2e2;
-  --color-warning: #b45309;
-  --color-warning-soft: #fef3c7;
-  --color-info: #0e7490;
-  --color-info-soft: #cffafe;
-  --color-neutral: #64748b;
+  /* 상태색은 soft 배경·흰 바탕 위 글자로도 쓰여 4.5:1 을 넘는 700 단계를 쓴다 */
+  --color-success: #13774e; /* green700 */
+  --color-success-soft: #eaf8f1; /* green50 */
+  --color-danger: #c42335; /* red700 */
+  --color-danger-soft: #fdeef0; /* red50 */
+  --color-warning: #a35a08; /* orange700 */
+  --color-warning-soft: #fff4e5; /* orange50 */
+  --color-info: #3d27a6; /* violet700 */
+  --color-info-soft: #f0ecfe; /* violet50 */
+  --color-neutral: #6a6587; /* grey600 */
 
   /* Edge 구분색. 지도의 Edge 와 그 Edge 에 배정된 차량을 같은 색으로 칠한다. 상태색과 겹치지 않게 고른다 */
   --color-edge-1: #2563eb;
@@ -64,14 +66,15 @@
   --radius-lg: 10px;
   --radius-xl: 12px;
   --radius-2xl: 14px;
+  --radius-3xl: 20px;
   --radius-full: 999px;
 
   /* 글꼴 */
   --font-*: initial;
-  --font-sans: 'Noto Sans KR', system-ui, sans-serif;
+  --font-sans: 'IBM Plex Sans KR', system-ui, sans-serif;
   --font-mono: 'Roboto Mono', ui-monospace, monospace;
 
-  /* 글자 크기. Figma 에서 쓰는 11~24px 만 둔다 */
+  /* 글자 크기. Figma 에서 쓰는 11~26px 만 둔다 */
   --text-*: initial;
   --text-2xs: 11px;
   --text-2xs--line-height: 16px;
@@ -91,6 +94,8 @@
   --text-2xl--line-height: 30px;
   --text-3xl: 24px;
   --text-3xl--line-height: 32px;
+  --text-4xl: 26px;
+  --text-4xl--line-height: 36px;
 
   /* 크게 보기로 펼친 지도 높이. 화면 높이를 따라 아래로 늘리고, 작은 화면에서도 Figma 의 펼친 높이(560px)보다 줄지 않는다 */
   --spacing-map-expanded: max(35rem, 75dvh);

@@ -7,8 +7,8 @@ export type ButtonSize = 'md' | 'icon';
 
 // enabled: 는 <a> 에 맞지 않아서 not-disabled: 로 비활성 버튼의 hover 만 뺀다
 const VARIANT_CLASS: Record<ButtonVariant, string> = {
-  primary: 'bg-primary text-fg-inverse not-disabled:hover:bg-nav-active',
-  secondary: 'border border-line bg-surface text-fg not-disabled:hover:bg-subtle',
+  primary: 'bg-primary text-fg-inverse not-disabled:hover:bg-primary-hover',
+  secondary: 'bg-control text-nav not-disabled:hover:bg-control-hover',
   danger: 'bg-danger text-fg-inverse not-disabled:hover:bg-danger/90',
   ghost: 'text-primary not-disabled:hover:bg-primary-soft',
 };
@@ -31,8 +31,10 @@ export function buttonClassName({
   className,
 }: ButtonClassNameOptions = {}): string {
   return cn(
-    'inline-flex shrink-0 items-center justify-center gap-2 rounded-md text-sm font-medium whitespace-nowrap',
+    'inline-flex shrink-0 items-center justify-center gap-2 rounded-lg text-sm font-semibold whitespace-nowrap',
     'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary',
+    // 누르면 살짝 작아지는 TDS 버튼 반응. 움직임 줄이기 설정에서는 끈다
+    'motion-safe:transition-transform motion-safe:not-disabled:active:scale-95',
     'disabled:cursor-not-allowed disabled:opacity-50',
     VARIANT_CLASS[variant],
     SIZE_CLASS[size],
