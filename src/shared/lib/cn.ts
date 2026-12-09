@@ -51,6 +51,7 @@ export const THEME_TEXT_SIZES = [
   'xl',
   '2xl',
   '3xl',
+  '4xl',
 ] as const;
 
 export const THEME_RADII = ['xs', 'sm', 'md', 'lg', 'xl', '2xl', '3xl', 'full'] as const;
