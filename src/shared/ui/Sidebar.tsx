@@ -2,6 +2,8 @@ import { Link, matchPath, useLocation } from 'react-router';
 
 import { cn } from '@/shared/lib/cn';
 
+import { OrbitLogo } from './OrbitLogo';
+
 export type SidebarItem = {
   to: string;
   label: string;
@@ -32,7 +34,7 @@ export function Sidebar({ items, maskedToken, onChangeToken }: SidebarProps) {
   return (
     <aside className="sticky top-0 flex h-screen w-60 shrink-0 flex-col gap-8 bg-surface px-4 py-6">
       <div className="flex items-center gap-2.5 px-2">
-        <span aria-hidden="true" className="size-7 rounded-full bg-primary" />
+        <OrbitLogo className="size-7" />
         <p className="flex flex-col">
           <span className="text-md font-bold text-fg">ORBIT</span>
           <span className="text-2xs text-fg-muted">OTA Console</span>

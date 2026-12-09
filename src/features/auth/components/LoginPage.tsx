@@ -6,6 +6,7 @@ import { ROUTES } from '@/shared/config/routes';
 import { Alert } from '@/shared/ui/Alert';
 import { Button } from '@/shared/ui/Button';
 import { Input } from '@/shared/ui/Input';
+import { OrbitLogo } from '@/shared/ui/OrbitLogo';
 
 import { useLoginWithToken } from '../hooks/useLoginWithToken';
 import { toLoginErrorAlert } from './toLoginErrorAlert';
@@ -53,7 +54,7 @@ export function LoginPage() {
   return (
     <main className="flex min-h-screen flex-col items-center justify-center gap-6 bg-canvas px-4">
       <div className="flex items-center gap-3">
-        <span aria-hidden="true" className="size-10 rounded-full bg-primary" />
+        <OrbitLogo className="size-10" />
         <p className="flex flex-col">
           <span className="text-2xl font-bold text-fg">ORBIT</span>
           <span className="text-xs text-fg-muted">OTA Console</span>
