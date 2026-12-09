@@ -16,6 +16,8 @@
   --color-map: #e5e3ef; /* grey200 */
   --color-inverse: #1b1930; /* grey900 */
   --color-note: #fff4e5; /* orange50 */
+  --color-control: #e5e3ef; /* grey200. secondary 버튼. 캔버스와 흰 카드 어디서든 구분되게 둘보다 진하게 한다 */
+  --color-control-hover: #d2cfe2; /* grey300 */
 
   /* 글자 */
   --color-fg: #1b1930; /* grey900 */
@@ -38,11 +40,12 @@
   --color-accent-soft: #b3a5f5; /* violet300 */
 
   /* 상태 */
-  --color-success: #1fae73; /* green500 */
+  /* 상태색은 soft 배경·흰 바탕 위 글자로도 쓰여 4.5:1 을 넘는 700 단계를 쓴다 */
+  --color-success: #13774e; /* green700 */
   --color-success-soft: #eaf8f1; /* green50 */
-  --color-danger: #e5384b; /* red600 */
+  --color-danger: #c42335; /* red700 */
   --color-danger-soft: #fdeef0; /* red50 */
-  --color-warning: #e88a0c; /* orange600 */
+  --color-warning: #a35a08; /* orange700 */
   --color-warning-soft: #fff4e5; /* orange50 */
   --color-info: #3d27a6; /* violet700 */
   --color-info-soft: #f0ecfe; /* violet50 */

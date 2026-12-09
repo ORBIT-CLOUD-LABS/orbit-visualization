@@ -10,6 +10,8 @@ export const THEME_COLORS = [
   'map',
   'inverse',
   'note',
+  'control',
+  'control-hover',
   'fg',
   'fg-muted',
   'fg-inverse',
