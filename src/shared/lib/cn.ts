@@ -24,7 +24,6 @@ export const THEME_COLORS = [
   'primary',
   'primary-hover',
   'primary-soft',
-  'accent',
   'accent-soft',
   'success',
   'success-soft',
