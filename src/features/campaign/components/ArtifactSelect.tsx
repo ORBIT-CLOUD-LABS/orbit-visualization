@@ -85,7 +85,7 @@ export function ArtifactSelect({
         className={cn(
           'h-10 w-full rounded-lg border border-transparent bg-muted px-3 text-sm text-fg',
           'focus-visible:outline-2 focus-visible:-outline-offset-1 focus-visible:outline-primary',
-          'disabled:cursor-not-allowed disabled:bg-subtle disabled:text-fg-muted',
+          'disabled:cursor-not-allowed disabled:border-line disabled:bg-surface disabled:text-fg-muted',
           error !== undefined && 'border-line-danger',
         )}
       >

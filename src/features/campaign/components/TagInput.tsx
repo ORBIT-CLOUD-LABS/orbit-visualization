@@ -56,7 +56,7 @@ export function TagInput({
         className={cn(
           'flex min-h-10 flex-wrap items-center gap-1.5 rounded-lg border border-transparent bg-muted px-3 py-1.5',
           'focus-within:outline-2 focus-within:-outline-offset-1 focus-within:outline-primary',
-          disabled && 'bg-muted',
+          disabled && 'border-line bg-surface',
           error !== undefined && 'border-line-danger',
         )}
       >

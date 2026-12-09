@@ -50,7 +50,8 @@ export function Input({
         className={cn(
           'h-10 w-full rounded-lg border border-transparent bg-muted px-3 text-sm text-fg placeholder:text-fg-muted',
           'focus-visible:outline-2 focus-visible:-outline-offset-1 focus-visible:outline-primary',
-          'disabled:cursor-not-allowed disabled:bg-subtle disabled:text-fg-muted',
+          // 비활성 칸은 채움 대신 테두리로 그려, bg-subtle 패널 안에서도 칸이 보이게 한다
+          'disabled:cursor-not-allowed disabled:border-line disabled:bg-surface disabled:text-fg-muted',
           error !== undefined && 'border-line-danger',
         )}
         {...props}
