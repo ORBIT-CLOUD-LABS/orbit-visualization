@@ -17,7 +17,7 @@ export function FilterSelect({ label, value, options, onChange }: FilterSelectPr
   const id = useId();
 
   return (
-    <div className="flex h-10 items-center gap-2 rounded-md border border-line bg-surface pl-3 focus-within:outline-2 focus-within:-outline-offset-1 focus-within:outline-primary">
+    <div className="flex h-10 items-center gap-2 rounded-lg bg-muted pl-3 focus-within:outline-2 focus-within:-outline-offset-1 focus-within:outline-primary">
       <label htmlFor={id} className="text-xs text-fg-muted">
         {label}
       </label>

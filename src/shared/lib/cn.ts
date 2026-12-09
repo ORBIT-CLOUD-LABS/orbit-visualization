@@ -9,9 +9,9 @@ export const THEME_COLORS = [
   'muted',
   'map',
   'inverse',
-  'sidebar',
-  'nav-active',
   'note',
+  'control',
+  'control-hover',
   'fg',
   'fg-muted',
   'fg-inverse',
@@ -22,8 +22,8 @@ export const THEME_COLORS = [
   'line-note',
   'line-danger',
   'primary',
+  'primary-hover',
   'primary-soft',
-  'accent',
   'accent-soft',
   'success',
   'success-soft',
@@ -52,9 +52,10 @@ export const THEME_TEXT_SIZES = [
   'xl',
   '2xl',
   '3xl',
+  '4xl',
 ] as const;
 
-export const THEME_RADII = ['xs', 'sm', 'md', 'lg', 'xl', '2xl', 'full'] as const;
+export const THEME_RADII = ['xs', 'sm', 'md', 'lg', 'xl', '2xl', '3xl', 'full'] as const;
 
 // 기본 4px 단위에 더한 이름 붙은 간격(크기) 토큰
 export const THEME_SPACINGS = ['map-expanded'] as const;

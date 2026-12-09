@@ -55,4 +55,44 @@ describe('Sidebar', () => {
 
     expect(handleChangeToken).toHaveBeenCalledOnce();
   });
+
+  it('처음에는 펼친 상태로 보여 준다', () => {
+    renderSidebar('/');
+
+    expect(screen.getByRole('button', { name: '사이드바' })).toHaveAttribute(
+      'aria-expanded',
+      'true',
+    );
+  });
+
+  it('접으면 메뉴 이름과 토큰 변경은 남기고 가린 토큰은 숨긴다', async () => {
+    const user = userEvent.setup();
+    const handleChangeToken = vi.fn();
+    renderSidebar('/campaigns', handleChangeToken);
+
+    await user.click(screen.getByRole('button', { name: '사이드바' }));
+
+    expect(screen.getByRole('button', { name: '사이드바' })).toHaveAttribute(
+      'aria-expanded',
+      'false',
+    );
+    expect(screen.getByRole('link', { name: '캠페인' })).toHaveAttribute('aria-current', 'page');
+    expect(screen.queryByText('Bearer ••••••••3f9a')).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: '토큰 변경' }));
+
+    expect(handleChangeToken).toHaveBeenCalledOnce();
+  });
+
+  it('접은 뒤 다시 누르면 펼친다', async () => {
+    const user = userEvent.setup();
+    renderSidebar('/');
+    const toggle = screen.getByRole('button', { name: '사이드바' });
+
+    await user.click(toggle);
+    await user.click(toggle);
+
+    expect(toggle).toHaveAttribute('aria-expanded', 'true');
+    expect(screen.getByText('Bearer ••••••••3f9a')).toBeInTheDocument();
+  });
 });

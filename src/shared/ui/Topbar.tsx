@@ -9,9 +9,9 @@ type TopbarProps = {
 
 export function Topbar({ title, subtitle, right }: TopbarProps) {
   return (
-    <header className="flex min-h-16 items-center justify-between gap-4 border-b border-line bg-surface px-8 py-2">
+    <header className="flex items-center justify-between gap-4 px-8 pt-8">
       <div className="flex min-w-0 flex-col gap-0.5">
-        <h1 className="text-lg font-bold text-fg">{title}</h1>
+        <h1 className="text-4xl font-bold text-fg">{title}</h1>
         {subtitle !== undefined && <p className="text-xs text-fg-muted">{subtitle}</p>}
       </div>
       {right !== undefined && <div className="flex shrink-0 items-center gap-4">{right}</div>}

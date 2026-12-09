@@ -6,7 +6,7 @@ import { LoadingRows } from '@/shared/ui/LoadingRows';
 
 import { EdgeCard } from './EdgeCard';
 
-const FALLBACK_CLASS = 'rounded-xl border border-line bg-surface p-5';
+const FALLBACK_CLASS = 'rounded-3xl bg-surface p-6';
 
 type EdgeCardListProps = {
   /** 아직 받지 못했으면 undefined */

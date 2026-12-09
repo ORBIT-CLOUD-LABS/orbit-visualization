@@ -11,6 +11,10 @@ orbit 은 Tailwind CSS 로 스타일을 쓴다. 컴포넌트 규칙은 [componen
 
 - 색상, 간격, 폰트 등은 `index.css` 의 `@theme` 에 토큰으로 정의하고, 정의된 토큰만 쓴다.
 - 임의 값(`w-[137px]`, `text-[#3b82f6]`)은 쓰지 않는다. 꼭 필요하면 토큰으로 추가한다.
+- 토큰 값의 원본은 Figma `Front 화면` 의 Color·Radius 변수다. Color 변수는 `App 화면` 의 `Toss Style / Color`(Orbit Violet) 팔레트를 가리킨다.
+  값을 바꿀 때는 Figma 변수를 먼저 바꾸고 `index.css` 를 맞춘다. 색 옆 주석에 팔레트 이름(`grey100`, `violet500` 등)을 적는다.
+- 토큰을 더하거나 지우면 `shared/lib/cn.ts` 의 토큰 목록도 같이 바꾼다. `cn.test.ts` 가 둘이 같은지 검사한다.
+- 화면 모양은 토스 스타일(TDS)을 따른다. 카드는 테두리 없이 `rounded-3xl bg-surface`, 입력칸은 테두리 없이 `rounded-lg bg-muted` 로 그린다.
 
 ## 클래스 조합
 
@@ -31,7 +35,7 @@ const STATUS_CLASS: Record<VehicleStatus, string> = {
 
 export function StatusBadge({ status, className }: StatusBadgeProps) {
   return (
-    <span className={cn('rounded-full px-2 py-1 text-xs', STATUS_CLASS[status], className)}>
+    <span className={cn('rounded-sm px-2 py-0.5 text-xs', STATUS_CLASS[status], className)}>
       {status}
     </span>
   );

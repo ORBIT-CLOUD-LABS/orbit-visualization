@@ -37,7 +37,7 @@ export function Card({
   return (
     <section
       aria-labelledby={titleId}
-      className={cn('flex flex-col gap-4 rounded-xl border border-line bg-surface p-5', className)}
+      className={cn('flex flex-col gap-4 rounded-3xl bg-surface p-6', className)}
     >
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex min-w-0 flex-col gap-0.5">

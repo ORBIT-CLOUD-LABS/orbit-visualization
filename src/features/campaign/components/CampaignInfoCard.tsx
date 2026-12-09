@@ -21,10 +21,7 @@ export function CampaignInfoCard({ campaign, action }: CampaignInfoCardProps) {
   const { target } = campaign;
 
   return (
-    <section
-      aria-label="캠페인 정보"
-      className="flex flex-col gap-5 rounded-xl border border-line bg-surface p-6"
-    >
+    <section aria-label="캠페인 정보" className="flex flex-col gap-5 rounded-3xl bg-surface p-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-3">
           <h2 className="text-xl font-bold text-fg">{campaign.name}</h2>

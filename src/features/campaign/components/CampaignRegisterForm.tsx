@@ -170,7 +170,7 @@ export function CampaignRegisterForm({
       noValidate
       aria-label="캠페인 등록"
       onSubmit={handleSubmit}
-      className="flex min-w-0 flex-1 flex-col gap-5 rounded-xl border border-line bg-surface p-7"
+      className="flex min-w-0 flex-1 flex-col gap-5 rounded-3xl bg-surface p-7"
     >
       <h2 className="text-md font-bold text-fg">기본 정보</h2>
       <Input

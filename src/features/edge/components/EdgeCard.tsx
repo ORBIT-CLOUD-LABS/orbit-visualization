@@ -23,7 +23,7 @@ export function EdgeCard({ edge, color }: EdgeCardProps) {
   return (
     <section
       aria-labelledby={titleId}
-      className="flex min-w-0 flex-col gap-3.5 rounded-xl border border-line bg-surface p-5"
+      className="flex min-w-0 flex-col gap-3.5 rounded-3xl bg-surface p-6"
     >
       <div className="flex items-center justify-between gap-3">
         <div className="flex min-w-0 flex-col gap-0.5">

@@ -6,6 +6,7 @@ import { ROUTES } from '@/shared/config/routes';
 import { Alert } from '@/shared/ui/Alert';
 import { Button } from '@/shared/ui/Button';
 import { Input } from '@/shared/ui/Input';
+import { OrbitLogo } from '@/shared/ui/OrbitLogo';
 
 import { useLoginWithToken } from '../hooks/useLoginWithToken';
 import { toLoginErrorAlert } from './toLoginErrorAlert';
@@ -53,17 +54,17 @@ export function LoginPage() {
   return (
     <main className="flex min-h-screen flex-col items-center justify-center gap-6 bg-canvas px-4">
       <div className="flex items-center gap-3">
-        <span aria-hidden="true" className="size-10 rounded-full bg-primary" />
+        <OrbitLogo className="size-10" />
         <p className="flex flex-col">
           <span className="text-2xl font-bold text-fg">ORBIT</span>
-          <span className="text-xs text-fg-muted">OTA Console</span>
+          <span className="text-xs text-fg-muted">OTA Campaign Console</span>
         </p>
       </div>
 
       <form
         noValidate
         onSubmit={handleSubmit}
-        className="flex w-full max-w-110 flex-col gap-5 rounded-xl border border-line bg-surface p-8"
+        className="flex w-full max-w-110 flex-col gap-5 rounded-3xl bg-surface p-8"
       >
         <div className="flex flex-col gap-1">
           <h1 className="text-lg font-bold text-fg">관리자 토큰 입력</h1>
