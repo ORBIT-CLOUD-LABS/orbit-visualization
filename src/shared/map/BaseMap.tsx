@@ -15,6 +15,10 @@ const OSM_ATTRIBUTION =
 // 범위를 맞추기 전에는 전 세계를 보여 준다
 const WORLD_CENTER: LatLng = [20, 0];
 const WORLD_ZOOM = 2;
+// 확대·축소가 정수 단계(배율 2배)로 뚝뚝 끊기지 않도록 한 번의 변화를 잘게 나눈다. Leaflet 기본값은 1·1·60
+const ZOOM_SNAP = 0.25;
+const ZOOM_DELTA = 0.5;
+const WHEEL_PX_PER_ZOOM_LEVEL = 120;
 
 type BaseMapProps = {
   /** 지도 위에 그릴 Leaflet 레이어 */
@@ -63,6 +67,9 @@ export function BaseMap({
       <MapContainer
         center={WORLD_CENTER}
         zoom={WORLD_ZOOM}
+        zoomSnap={ZOOM_SNAP}
+        zoomDelta={ZOOM_DELTA}
+        wheelPxPerZoomLevel={WHEEL_PX_PER_ZOOM_LEVEL}
         worldCopyJump
         preferCanvas={preferCanvas}
         className="absolute inset-0 bg-map!"
