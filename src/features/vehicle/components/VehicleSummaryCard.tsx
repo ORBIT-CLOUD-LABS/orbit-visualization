@@ -8,6 +8,7 @@ import { Button } from '@/shared/ui/Button';
 import { buttonClassName } from '@/shared/ui/buttonClassName';
 import { Card } from '@/shared/ui/Card';
 import { KeyValue } from '@/shared/ui/KeyValue';
+import { UpdateProgressBadge } from '@/shared/vehicle/UpdateProgressBadge';
 import { VehicleResultBadge } from '@/shared/vehicle/VehicleResultBadge';
 
 import type { VehicleDetail } from '../api/vehicleSchemas';
@@ -64,6 +65,13 @@ export function VehicleSummaryCard({
           {vehicle.lastSeenAt === null ? null : formatTimestamp(vehicle.lastSeenAt)}
         </KeyValue>
         <KeyValue label="상태 갱신">{formatTimestamp(vehicle.updatedAt)}</KeyValue>
+        <KeyValue label="진행 상태">
+          <UpdateProgressBadge
+            progress={vehicle.updateProgress}
+            campaignId={vehicle.progressCampaignId}
+            campaignPrefix="캠페인"
+          />
+        </KeyValue>
         <KeyValue label="배정 Edge">
           <EdgeIdWithColor edgeId={vehicle.assignedEdgeId} edgeColors={edgeColors} />
         </KeyValue>

@@ -31,7 +31,10 @@ export function UpdateProgressBadge({
 
   return (
     <span className="inline-flex items-center gap-2">
-      <Badge tone={tone}>{label}</Badge>
+      {/* 차량 상세처럼 고정폭 글꼴 칸에 들어가도 배지는 다른 배지와 같은 글꼴로 그린다 */}
+      <Badge tone={tone} className="font-sans">
+        {label}
+      </Badge>
       {showsCampaign && (
         <span className="font-mono">
           {campaignPrefix === undefined ? `#${campaignId}` : `${campaignPrefix} #${campaignId}`}
