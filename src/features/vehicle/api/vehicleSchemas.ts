@@ -1,5 +1,6 @@
 import { z } from 'zod';
 
+import { UPDATE_PROGRESSES } from '@/shared/vehicle/updateProgress';
 import { UPDATE_RESULTS } from '@/shared/vehicle/updateResult';
 import { vehicleLocationSchema } from '@/shared/vehicle/vehicleLocationSchema';
 
@@ -30,6 +31,10 @@ export const vehicleDetailSchema = z.object({
   updatedAt: instantSchema,
   location: vehicleLocationSchema.nullable(),
   assignedEdgeId: z.string().nullable(),
+  /** 진행 상태를 알 수 없으면 null */
+  updateProgress: z.enum(UPDATE_PROGRESSES).nullable(),
+  /** 받거나 설치하는 중인 캠페인. lastUpdate 의 캠페인과 다르다. 업데이트 중이 아니면 null */
+  progressCampaignId: z.number().nullable(),
   /** 결과가 없으면 null */
   lastUpdate: vehicleLastUpdateSchema.nullable(),
 });

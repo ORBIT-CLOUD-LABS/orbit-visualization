@@ -20,6 +20,20 @@ describe('getVehicleDetail', () => {
     await expect(getVehicleDetail('VH-0001')).resolves.toEqual(vehicle);
   });
 
+  it('업데이트 중인 차량의 진행 상태와 캠페인을 받는다', async () => {
+    const vehicle = vehicleDetailFixture({ updateProgress: 'INSTALLING', progressCampaignId: 8 });
+    server.use(http.get(VEHICLE_DETAIL_URL, () => HttpResponse.json(success(vehicle))));
+
+    await expect(getVehicleDetail('VH-0001')).resolves.toEqual(vehicle);
+  });
+
+  it('진행 상태를 알 수 없는 차량도 받는다', async () => {
+    const vehicle = vehicleDetailFixture({ updateProgress: null });
+    server.use(http.get(VEHICLE_DETAIL_URL, () => HttpResponse.json(success(vehicle))));
+
+    await expect(getVehicleDetail('VH-0001')).resolves.toEqual(vehicle);
+  });
+
   it('vehicleId 를 경로 조각으로 인코딩한다', async () => {
     let requestedId: unknown;
     server.use(

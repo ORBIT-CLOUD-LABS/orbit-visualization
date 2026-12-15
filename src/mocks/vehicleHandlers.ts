@@ -19,6 +19,8 @@ export function vehicleDetailFixture(overrides: Partial<VehicleDetail> = {}): Ve
     updatedAt: '2026-10-28T01:00:30.000Z',
     location: { latitude: 37.52, longitude: 126.9, updatedAt: '2026-10-28T01:00:30.000Z' },
     assignedEdgeId: 'edge-seoul',
+    updateProgress: 'IDLE',
+    progressCampaignId: null,
     lastUpdate: {
       campaignId: 7,
       result: 'FAILED',
