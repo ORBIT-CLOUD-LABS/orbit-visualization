@@ -50,6 +50,8 @@ describe('VehicleListCard', () => {
         assignedEdgeId: 'edge-seoul',
         downloadedEdgeId: 'edge-daejeon',
         lastSeenAt,
+        updateProgress: 'DOWNLOADING',
+        progressCampaignId: 8,
       }),
     ]);
 
@@ -66,6 +68,7 @@ describe('VehicleListCard', () => {
       '1.0.0',
       '7',
       'FAILED',
+      '다운로드 중#8',
       'SIGNATURE_INVALID',
       'edge-seoul',
       'edge-daejeon',
@@ -80,7 +83,7 @@ describe('VehicleListCard', () => {
     ]);
 
     const [seoul, gone] = bodyRows().map((row) =>
-      within(row).getAllByRole('cell')[5]?.querySelector('[data-edge-color]'),
+      within(row).getAllByRole('cell')[6]?.querySelector('[data-edge-color]'),
     );
     expect(seoul).toHaveAttribute('data-edge-color', 'edge-1');
     expect(gone).toBeNull();
@@ -95,6 +98,7 @@ describe('VehicleListCard', () => {
         assignedEdgeId: null,
         downloadedEdgeId: null,
         lastSeenAt: null,
+        updateProgress: null,
       }),
     ]);
 
@@ -104,6 +108,7 @@ describe('VehicleListCard', () => {
       '1.0.0',
       '—',
       '결과 없음',
+      '—',
       '—',
       '—',
       '—',

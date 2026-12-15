@@ -21,6 +21,8 @@ export function vehicleStatusFixture(overrides: Partial<VehicleStatus> = {}): Ve
     location: null,
     assignedEdgeId: 'edge-seoul',
     downloadedEdgeId: 'edge-seoul',
+    updateProgress: 'IDLE',
+    progressCampaignId: null,
     ...overrides,
   };
 }
