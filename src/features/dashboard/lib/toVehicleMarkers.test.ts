@@ -21,6 +21,8 @@ describe('toVehicleMarkers', () => {
         vehicleId: 'VH-0001',
         position: [37.5, 127],
         result: 'SUCCEEDED',
+        updateProgress: 'IDLE',
+        progressCampaignId: null,
         locatedAt: LOCATED_AT,
         assignedEdgeId: 'edge-seoul',
         downloadedEdgeId: 'edge-seoul',

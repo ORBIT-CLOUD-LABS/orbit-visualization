@@ -1,4 +1,5 @@
 import type { LatLng } from '@/shared/map/latLng';
+import type { UpdateProgress } from '@/shared/vehicle/updateProgress';
 import type { UpdateResult } from '@/shared/vehicle/updateResult';
 
 import type { VehicleStatus } from '../api/vehicleStatusSchema';
@@ -7,6 +8,9 @@ export type VehicleMarker = {
   vehicleId: string;
   position: LatLng;
   result: UpdateResult | null;
+  updateProgress: UpdateProgress | null;
+  /** 받거나 설치하는 중인 캠페인. 업데이트 중이 아니면 null */
+  progressCampaignId: number | null;
   /** 위치를 보낸 시각 */
   locatedAt: string;
   assignedEdgeId: string | null;
@@ -53,6 +57,8 @@ function toVehicleMarker(vehicle: VehicleStatus, cache: VehicleMarkerCache): Veh
       cache,
     ),
     result: vehicle.lastResult,
+    updateProgress: vehicle.updateProgress,
+    progressCampaignId: vehicle.progressCampaignId,
     locatedAt: vehicle.location.updatedAt,
     assignedEdgeId: vehicle.assignedEdgeId,
     downloadedEdgeId: vehicle.downloadedEdgeId,
