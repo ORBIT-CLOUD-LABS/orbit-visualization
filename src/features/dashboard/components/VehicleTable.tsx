@@ -5,6 +5,7 @@ import { EdgeIdWithColor } from '@/shared/cdnEdge/EdgeIdWithColor';
 import { routePaths } from '@/shared/config/routes';
 import { formatClockTime } from '@/shared/lib/formatClockTime';
 import { EMPTY_VALUE } from '@/shared/ui/emptyValue';
+import { UpdateProgressBadge } from '@/shared/vehicle/UpdateProgressBadge';
 import { VehicleResultBadge } from '@/shared/vehicle/VehicleResultBadge';
 
 import type { VehicleStatus } from '../api/vehicleStatusSchema';
@@ -15,6 +16,7 @@ const COLUMNS = [
   '현재 버전',
   '캠페인',
   '최근 결과',
+  '진행 상태',
   '실패 사유',
   '배정 Edge',
   '다운로드 Edge',
@@ -62,6 +64,12 @@ export function VehicleTable({ vehicles, edgeColors, labelledBy }: VehicleTableP
               <td className="px-4 py-3 font-mono">{orEmpty(vehicle.campaignId)}</td>
               <td className="px-4 py-3">
                 <VehicleResultBadge result={vehicle.lastResult} />
+              </td>
+              <td className="px-4 py-3">
+                <UpdateProgressBadge
+                  progress={vehicle.updateProgress}
+                  campaignId={vehicle.progressCampaignId}
+                />
               </td>
               <td className="px-4 py-3 font-mono">{orEmpty(vehicle.failureReason)}</td>
               <td className="px-4 py-3 font-mono">

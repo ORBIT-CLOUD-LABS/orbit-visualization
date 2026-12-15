@@ -66,6 +66,34 @@ describe('VehicleDetailPage', () => {
     expect(await within(history).findAllByRole('row')).toHaveLength(2);
   });
 
+  it('업데이트 중이면 진행 상태와 받는 중인 캠페인을 보여 준다', async () => {
+    server.use(
+      http.get(VEHICLE_DETAIL_URL, () =>
+        HttpResponse.json(
+          success(vehicleDetailFixture({ updateProgress: 'INSTALLING', progressCampaignId: 8 })),
+        ),
+      ),
+    );
+    renderPage();
+
+    const summary = await screen.findByRole('region', { name: /VH-0001/ });
+    expect(within(summary).getByText('진행 상태').nextElementSibling).toHaveTextContent(
+      /^설치 중캠페인 #8$/,
+    );
+  });
+
+  it('진행 상태를 알 수 없으면 — 로 보여 준다', async () => {
+    server.use(
+      http.get(VEHICLE_DETAIL_URL, () =>
+        HttpResponse.json(success(vehicleDetailFixture({ updateProgress: null }))),
+      ),
+    );
+    renderPage();
+
+    const summary = await screen.findByRole('region', { name: /VH-0001/ });
+    expect(within(summary).getByText('진행 상태').nextElementSibling).toHaveTextContent(/^—$/);
+  });
+
   it('결과·위치가 없으면 결과 없음과 안내를 보여 준다', async () => {
     server.use(
       http.get(VEHICLE_DETAIL_URL, () =>

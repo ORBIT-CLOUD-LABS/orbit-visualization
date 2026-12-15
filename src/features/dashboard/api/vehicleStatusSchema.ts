@@ -1,5 +1,6 @@
 import { z } from 'zod';
 
+import { UPDATE_PROGRESSES } from '@/shared/vehicle/updateProgress';
 import { UPDATE_RESULTS } from '@/shared/vehicle/updateResult';
 import { vehicleLocationSchema } from '@/shared/vehicle/vehicleLocationSchema';
 
@@ -20,6 +21,10 @@ export const vehicleStatusSchema = z.object({
   location: vehicleLocationSchema.nullable(),
   assignedEdgeId: z.string().nullable(),
   downloadedEdgeId: z.string().nullable(),
+  /** 진행 상태를 알 수 없으면 null */
+  updateProgress: z.enum(UPDATE_PROGRESSES).nullable(),
+  /** 받거나 설치하는 중인 캠페인. campaignId(최근 결과의 캠페인)와 다르다. 업데이트 중이 아니면 null */
+  progressCampaignId: z.number().nullable(),
 });
 
 /** SSE `vehicles` 이벤트의 data. 상태가 바뀐 차량 목록이다 */

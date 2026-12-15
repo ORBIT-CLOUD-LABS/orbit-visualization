@@ -110,6 +110,26 @@ describe('VehicleMapCard', () => {
     expect(screen.getByText('edge-daejeon')).toBeInTheDocument();
   });
 
+  it('차량 팝업에 진행 상태와 받는 중인 캠페인을 보여 준다', () => {
+    render(
+      card({
+        vehicleState: {
+          status: 'success',
+          data: [
+            vehicleStatusFixture({
+              vehicleId: 'VH-0001',
+              location: { latitude: 37.4, longitude: 127.1, updatedAt: LOCATED_AT },
+              updateProgress: 'DOWNLOADING',
+              progressCampaignId: 8,
+            }),
+          ],
+        },
+      }),
+    );
+
+    expect(screen.getByText('진행 상태').nextElementSibling).toHaveTextContent(/^다운로드 중#8$/);
+  });
+
   it('Edge 는 이름 라벨로 그리고 장애면 라벨에 알린다', () => {
     render(
       card({

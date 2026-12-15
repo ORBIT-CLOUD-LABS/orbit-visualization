@@ -17,6 +17,8 @@ describe('getVehicleStatusSnapshot', () => {
       lastResult: null,
       campaignId: null,
       location: { latitude: 37.5, longitude: 127, updatedAt: '2026-11-24T01:00:00.000Z' },
+      updateProgress: 'DOWNLOADING',
+      progressCampaignId: 8,
     });
     server.use(http.get(DASHBOARD_VEHICLES_URL, () => vehicleSnapshotResponse([vehicle])));
 
@@ -33,6 +35,21 @@ describe('getVehicleStatusSnapshot', () => {
           success({
             asOf: '2026-11-24T01:00:31.000Z',
             vehicles: [{ ...vehicleStatusFixture(), lastResult: 'IN_PROGRESS' }],
+          }),
+        ),
+      ),
+    );
+
+    await expect(getVehicleStatusSnapshot()).rejects.toThrow('서버 응답 data 형식이 다릅니다');
+  });
+
+  it('알 수 없는 진행 상태 값이 오면 형식 오류로 실패한다', async () => {
+    server.use(
+      http.get(DASHBOARD_VEHICLES_URL, () =>
+        HttpResponse.json(
+          success({
+            asOf: '2026-11-24T01:00:31.000Z',
+            vehicles: [{ ...vehicleStatusFixture(), updateProgress: 'VERIFYING' }],
           }),
         ),
       ),

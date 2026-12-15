@@ -30,7 +30,8 @@ export function Badge({ tone, children, className }: BadgeProps) {
   return (
     <span
       className={cn(
-        'inline-flex items-center rounded-sm px-2 py-0.5 text-xs font-semibold whitespace-nowrap',
+        // 고정폭 글꼴 칸(KeyValue 등)에 들어가도 배지 글꼴은 그대로 둔다
+        'inline-flex items-center rounded-sm px-2 py-0.5 font-sans text-xs font-semibold whitespace-nowrap',
         toneClass.surface,
         className,
       )}

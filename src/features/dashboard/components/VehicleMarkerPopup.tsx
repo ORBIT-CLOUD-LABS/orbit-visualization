@@ -5,6 +5,7 @@ import { EdgeIdWithColor } from '@/shared/cdnEdge/EdgeIdWithColor';
 import { routePaths } from '@/shared/config/routes';
 import { formatClockTime } from '@/shared/lib/formatClockTime';
 import { EMPTY_VALUE } from '@/shared/ui/emptyValue';
+import { UpdateProgressBadge } from '@/shared/vehicle/UpdateProgressBadge';
 import { VehicleResultBadge } from '@/shared/vehicle/VehicleResultBadge';
 
 import type { VehicleMarker } from '../lib/toVehicleMarkers';
@@ -34,6 +35,13 @@ export function VehicleMarkerPopup({ marker, edgeColors }: VehicleMarkerPopupPro
         <dt className="text-fg-muted">최근 결과</dt>
         <dd>
           <VehicleResultBadge result={marker.result} />
+        </dd>
+        <dt className="text-fg-muted">진행 상태</dt>
+        <dd>
+          <UpdateProgressBadge
+            progress={marker.updateProgress}
+            campaignId={marker.progressCampaignId}
+          />
         </dd>
         <dt className="text-fg-muted">마지막 위치</dt>
         <dd className="font-mono">{formatClockTime(marker.locatedAt) ?? EMPTY_VALUE}</dd>
