@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 348" width="880" height="348" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','Apple SD Gothic Neo','Noto Sans KR','Malgun Gothic',Pretendard,sans-serif" role="img" aria-label="캠페인 대시보드 구조: REST로 받은 현황과 SSE로 받은 변경분을 조회 캐시에서 합쳐 화면에 표시하고, 지도는 OpenStreetMap 타일 위에 그린다">
+<title>캠페인 대시보드 구조: REST로 받은 현황과 SSE로 받은 변경분을 조회 캐시에서 합쳐 화면에 표시하고, 지도는 OpenStreetMap 타일 위에 그린다</title>
+<rect x="0.75" y="0.75" width="680.5" height="346.5" rx="14" fill="#f6f8fa" stroke="#d1d9e0" stroke-width="1.5"/>
+<text x="18" y="28" font-size="14" font-weight="700" fill="#1f2328" text-anchor="start">캠페인 대시보드</text>
+<text x="664" y="28" font-size="11.5" font-weight="400" fill="#59636e" text-anchor="end">React</text>
+<rect x="16.75" y="52.75" width="220.5" height="278.5" rx="12" fill="#ffffff" stroke="#d1d9e0" stroke-width="1.5"/>
+<text x="30" y="85.0" font-size="13" font-weight="700" fill="#1f2328" text-anchor="start">대시보드</text>
+<text x="224" y="84.5" font-size="11.5" font-weight="400" fill="#59636e" text-anchor="end">차량 실시간 현황</text>
+<path d="M30 108.0H224" stroke="#d1d9e0" stroke-width="1"/>
+<text x="30" y="141.0" font-size="13" font-weight="700" fill="#1f2328" text-anchor="start">차량 상세</text>
+<text x="224" y="140.5" font-size="11.5" font-weight="400" fill="#59636e" text-anchor="end">상태, 업데이트 이력</text>
+<path d="M30 164.0H224" stroke="#d1d9e0" stroke-width="1"/>
+<text x="30" y="197.0" font-size="13" font-weight="700" fill="#1f2328" text-anchor="start">캠페인</text>
+<text x="224" y="196.5" font-size="11.5" font-weight="400" fill="#59636e" text-anchor="end">등록, 진행 현황</text>
+<path d="M30 220.0H224" stroke="#d1d9e0" stroke-width="1"/>
+<text x="30" y="253.0" font-size="13" font-weight="700" fill="#1f2328" text-anchor="start">펌웨어 파일</text>
+<text x="224" y="252.5" font-size="11.5" font-weight="400" fill="#59636e" text-anchor="end">등록, 상세</text>
+<path d="M30 276.0H224" stroke="#d1d9e0" stroke-width="1"/>
+<text x="30" y="309.0" font-size="13" font-weight="700" fill="#1f2328" text-anchor="start">CDN Edge 현황</text>
+<text x="224" y="308.5" font-size="11.5" font-weight="400" fill="#59636e" text-anchor="end">상태 변화</text>
+<rect x="300.75" y="52.75" width="126.5" height="172.5" rx="12" fill="#ffffff" stroke="#5a3fd8" stroke-width="1.5"/>
+<text x="364.0" y="136.0" font-size="14" font-weight="700" fill="#1f2328" text-anchor="middle">조회 캐시</text>
+<text x="364.0" y="155.0" font-size="11.5" font-weight="400" fill="#59636e" text-anchor="middle">TanStack Query</text>
+<path d="M238.0 139.0L247.0 144.0L247.0 134.0Z" fill="#8c959f"/>
+<path d="M300.0 139.0L246.0 139.0" fill="none" stroke="#8c959f" stroke-width="2" stroke-linecap="round"/>
+<rect x="500.75" y="52.75" width="164.5" height="62.5" rx="12" fill="#ffffff" stroke="#2563eb" stroke-width="1.5"/>
+<text x="583.0" y="81" font-size="14" font-weight="700" fill="#1f2328" text-anchor="middle">REST 클라이언트</text>
+<text x="583.0" y="100" font-size="11.5" font-weight="400" fill="#59636e" text-anchor="middle">axios, 응답 형식 검증</text>
+<path d="M428.0 84.0L437.0 89.0L437.0 79.0Z" fill="#8c959f"/>
+<path d="M500.0 84.0L436.0 84.0" fill="none" stroke="#8c959f" stroke-width="2" stroke-linecap="round"/>
+<text x="464.0" y="75" font-size="11.5" font-weight="500" fill="#59636e" text-anchor="middle">스냅샷</text>
+<rect x="500.75" y="162.75" width="164.5" height="62.5" rx="12" fill="#ffffff" stroke="#2563eb" stroke-width="1.5"/>
+<text x="583.0" y="191" font-size="14" font-weight="700" fill="#1f2328" text-anchor="middle">SSE 클라이언트</text>
+<text x="583.0" y="210" font-size="11.5" font-weight="400" fill="#59636e" text-anchor="middle">재연결, 이어서 수신</text>
+<path d="M428.0 194.0L437.0 199.0L437.0 189.0Z" fill="#8c959f"/>
+<path d="M500.0 194.0L436.0 194.0" fill="none" stroke="#8c959f" stroke-width="2" stroke-linecap="round"/>
+<text x="464.0" y="185" font-size="11.5" font-weight="500" fill="#59636e" text-anchor="middle">변경분</text>
+<rect x="500.75" y="268.75" width="164.5" height="62.5" rx="12" fill="#ffffff" stroke="#12855a" stroke-width="1.5"/>
+<text x="583.0" y="297" font-size="14" font-weight="700" fill="#1f2328" text-anchor="middle">지도</text>
+<text x="583.0" y="316" font-size="11.5" font-weight="400" fill="#59636e" text-anchor="middle">Leaflet</text>
+<path d="M238.0 300.0L247.0 305.0L247.0 295.0Z" fill="#8c959f"/>
+<path d="M500.0 300.0L246.0 300.0" fill="none" stroke="#8c959f" stroke-width="2" stroke-linecap="round"/>
+<rect x="742.75" y="52.75" width="136.5" height="172.5" rx="12" fill="#ffffff" stroke="#d1d9e0" stroke-width="1.5"/>
+<text x="811.0" y="136.0" font-size="14" font-weight="700" fill="#1f2328" text-anchor="middle">OTA Server</text>
+<text x="811.0" y="155.0" font-size="11.5" font-weight="400" fill="#59636e" text-anchor="middle">관리자 토큰</text>
+<path d="M742.0 84.0L733.0 79.0L733.0 89.0Z" fill="#2563eb"/>
+<path d="M666.0 84.0L734.0 84.0" fill="none" stroke="#2563eb" stroke-width="2" stroke-linecap="round"/>
+<text x="710.0" y="75" font-size="11.5" font-weight="500" fill="#59636e" text-anchor="middle">요청</text>
+<path d="M666.0 194.0L675.0 199.0L675.0 189.0Z" fill="#2563eb"/>
+<path d="M742.0 194.0L674.0 194.0" fill="none" stroke="#2563eb" stroke-width="2" stroke-linecap="round"/>
+<text x="714.0" y="185" font-size="11.5" font-weight="500" fill="#59636e" text-anchor="middle">이벤트</text>
+<rect x="742.75" y="268.75" width="136.5" height="62.5" rx="12" fill="#ffffff" stroke="#d1d9e0" stroke-width="1.5"/>
+<text x="811.0" y="297" font-size="14" font-weight="700" fill="#1f2328" text-anchor="middle">OpenStreetMap</text>
+<text x="811.0" y="316" font-size="11.5" font-weight="400" fill="#59636e" text-anchor="middle">지도 타일</text>
+<path d="M666.0 300.0L675.0 305.0L675.0 295.0Z" fill="#12855a"/>
+<path d="M742.0 300.0L674.0 300.0" fill="none" stroke="#12855a" stroke-width="2" stroke-linecap="round"/>
+<text x="714.0" y="291" font-size="11.5" font-weight="500" fill="#59636e" text-anchor="middle">이미지</text>
+</svg>
